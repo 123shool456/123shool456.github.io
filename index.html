@@ -177,9 +177,27 @@ body[data-light="2"] #weather [data-time][aria-pressed=true]{background:#ffda97;
 @media(max-height:530px){#rGauge{top:44px;font-size:10px;padding:4px}#rDesk{bottom:13px}#rShop small{display:none}#rShop,#rRow{padding:3px}#rFeed b,#battle #rShop button{padding:3px 7px;font-size:11px}#rFeed{font-size:11px}#battle.rts #wTop{top:3px}#battle.rts #wTop>*{padding:5px}}
 </style>
 <div id="rHud" hidden><div id="rGauge"><span id="rCount"></span><div id="rProgress"></div></div>
+<style>
+#rRoster{position:absolute;top:110px;left:13px;pointer-events:auto;width:165px;background:#101e24f2;padding:8px;border:1px solid #ffffff38;border-radius:9px}
+#rEntries{overflow:auto;max-height:36vh;touch-action:pan-y}
+#battle #rRoster button{display:block;width:100%;font-size:12px;text-align:left;padding:7px;border:1px solid #ffffff27;margin:2px 0;border-radius:4px;line-height:1.45}
+#rRoster small{color:inherit;display:block;opacity:.88;font-weight:500}
+#battle #rRoster #rAccept{background:#d6fa72;color:#20343d}
+#battle #rRoster #rFold{text-align:center;background:#295461;color:white}
+#rRoster.fold{width:105px}#rRoster.fold #rEntries,.fold #rLocate,.fold #rSend{display:none!important}
+#battle #rLabels button{position:absolute;transform:translate(-50%,-100%);padding:3px 6px;background:#163939eb;color:#dbffff;font-size:11px;border:1px solid #72fce6;white-space:nowrap;box-shadow:0 2px 5px #0006}
+#battle #rLabels button.active{background:#ddff73;color:#14211a;border-color:white}
+#rLabels button:after{content:'';position:absolute;left:50%;top:100%;height:9px;background:#e5ffff;width:1px}
+#rLabels{pointer-events:none}
+#battle #rUnit{top:106px;color:#edff9e}
+#battle #rRow select{max-width:145px}
+@media(max-width:800px){#rRoster{width:138px;top:116px;left:5px}#battle #rUnit{top:118px;left:auto;right:5px;transform:none;max-width:60%;white-space:normal;font-size:11px}#rEntries{max-height:25vh}#battle #rRoster button{font-size:11px;padding:5px}}
+@media(max-height:560px){#rRoster{top:70px}#battle #rUnit{top:70px}#rEntries{max-height:20vh}}
+</style>
+<canvas id="rMap" width="336" height="192"></canvas><div id="rLabels"></div><div id="rRoster"><button id="rFold">아군 부대 ▾</button><button id="rAll">진해 전역</button><div id="rEntries"></div><button id="rStop">정지</button><button id="rRecord">손실 기록 0 ▾</button><div id="rLost" hidden></div><button id="rLocate">선택 부대 따라가기</button><button id="rSend">선택 부대 출발</button><button id="rAccept" hidden>승리 확정</button></div>
 <div id="rUnit" hidden></div><div id="rDesk"><div id="rFeed"><b id="rTag"></b><span id="rMessage"></span></div>
 <div id="rRow"><strong id="rGold"></strong><span id="rIncome"></span><select id="rSpawn" aria-label="증원 거점"></select><select id="rGoal" aria-label="부대 명령"><option value="">부대 명령</option><option value="-1">전선 전체 선택</option><option value="3">전진</option><option value="1">거점 집결</option><option value="2">후퇴</option></select><select id="rFocus" aria-label="카메라"><option value="-1">진해 전역</option><option value="-2">상륙항</option><option value="0">A 전선</option><option value="1">B 전선</option><option value="2">C 전선</option></select></div><div id="rShop"></div></div></div>
-<style>#rUnit{position:absolute;top:108px;left:50%;transform:translateX(-50%);background:#10212aed;color:#d7ff80;border-radius:5px;padding:6px 10px;font-size:12px;white-space:nowrap}</style><div id="wTop"><div id="wStats"></div><button id="wPause">일시정지</button><button id="wSound">소리 켜기</button><button id="wSelect">작전 선택</button><button id="wOut">지도 복귀</button></div>
+<style>#rUnit{position:absolute;top:108px;left:50%;transform:translateX(-50%);background:#10212aed;color:#d7ff80;border-radius:5px;padding:6px 10px;font-size:12px;white-space:nowrap}</style><style>#rMap{position:absolute;right:12px;top:92px;width:174px;height:100px;border:2px solid #b3cabc;pointer-events:auto;background:#2b5962;cursor:crosshair}#rRoster{top:74px;z-index:3;max-height:calc(100vh - 260px);overflow:auto}#rEntries{max-height:30vh}#rLost{max-height:105px;overflow:auto}#battle #rLost button{color:#ffbc93}#battle #rEntries button{padding:5px 7px}#battle #rLabels button{font-size:10px}#rRoster.fold :is(#rStop,#rRecord,#rLost){display:none!important}@media(max-width:850px){#rMap{top:150px;width:105px;height:60px}#rRoster{top:116px;max-height:calc(100vh - 296px)}}@media(max-height:520px){#rRoster{top:76px;max-height:48vh}#rMap{display:none}}</style><div id="wTop"><div id="wStats"></div><button id="wPause">일시정지</button><button id="wSound">소리 켜기</button><button id="wSelect">작전 선택</button><button id="wOut">지도 복귀</button></div>
 <div id="wReport"></div><div id="wMarks"></div>
 <div id="wBottom"><div id="wTip"></div><div id="wPad"></div></div></div>
 <div id="wMenu"><div id="wPanel"><small class="acid">JINHAE　 /　 FICTIONAL ARCADE</small><h2 id="wTitle"></h2><p id="wDesc"></p>
@@ -4224,16 +4242,221 @@ if(!groups.has(key))groups.set(key,{x:w.a,z:w.b})
 let dist=Infinity
 for(let u=i-1;u<=i+1;u++)for(let v=j-1;v<=j+1;v++){
 let a=groups.get(u+','+v);if(a)dist=Math.min(dist,Math.hypot(a.x-x,a.z-z))}
-e.push((dist+5)/(w.speed*1.8)+w.phase*4)}
+e.push(12+(dist+5)/(w.speed*1.3)+(e.length*37.247%460))}
 for(let i=0;i<120;i++){
 let s=4+(i*73.41)%250,r=i%2?11.6:-11.6
 let goal=doors.filter(g=>r*g.r>0).reduce((a,b)=>Math.hypot(a.s-s,a.r-r)<Math.hypot(b.s-s,b.r-r)?a:b)
-let delay=(i%13)*.78,end=delay+Math.hypot(goal.s-s,goal.r-r)/3.6
+let delay=i*3.85,end=delay+Math.hypot(goal.s-s,goal.r-r)/3.6
 local.push({j:i%3,s,r,goal,delay,end});e.push(end)}
 return {doors,local,e:e.filter(Number.isFinite).sort((a,b)=>a-b),done:0}}
+const roster=$('rEntries'),badges=$('rLabels')
+const sizeG=12.5,cols=2240,rows=1280,N=cols*rows,prevG=new Int32Array(N),costG=new Float32Array(N),seenG=new Int32Array(N),weightG=new Uint8Array(N)
+let searchG=0
+const ground=(x,z)=>vec(x,(gradeZone(x,z)?deckY(z):roadLevel(x,z))+.25,z)
+let solids
+function mapSolids(){
+let el=document.createElement('canvas');el.width=cols;el.height=rows
+let pen=el.getContext('2d');pen.scale(1/sizeG,1/sizeG)
+function plot(l){
+pen.beginPath();pen.moveTo(l[0],l[1]);for(let i=2;i<l.length;i+=2)pen.lineTo(l[i],l[i+1]);pen.closePath();pen.fill();pen.lineWidth=4;pen.stroke()}
+for(let a of data.houses)plot(a[1])
+for(let a of data.homes)plot(a[3])
+solids=pen.getImageData(0,0,cols,rows).data}
+function gridCost(n){
+if(!solids)mapSolids();if(weightG[n])return weightG[n]
+let x=(n%cols+.5)*sizeG,z=(Math.floor(n/cols)+.5)*sizeG
+let road=roads[4*(Math.floor(z*2340/H)*4096+Math.floor(x*4096/W))]
+let k=road<181?10:road<238?15:sea(x,z)?255:height(x,z)>100?46:32
+if(k!==255&&road>=181){if(solids[n*4+3]>55)k=190;else if(busy(x,z))k=97}
+weightG[n]=k;return k}
+function plan(from,to){
+let gx=Math.floor(to.x/sizeG),gz=Math.floor(to.z/sizeG),goal=gz*cols+gx,root=Math.floor(from.z/sizeG)*cols+Math.floor(from.x/sizeG)
+if(gridCost(goal)===255){if(location.hash==='#verify')console.log('RTS water',gx,gz);return null}
+if(root===goal)return [to]
+let heap=[],stamp=++searchG,best=root,min=Infinity
+function add(i,f){let n=heap.length;while(n){let p=(n-1)>>1;if(heap[p].f<=f)break;heap[n]=heap[p];n=p}heap[n]={i,f}}
+function pop(){let a=heap[0],b=heap.pop()
+if(heap.length){let k=0;while(2*k+1<heap.length){let j=k*2+1;if(j+1<heap.length&&heap[j+1].f<heap[j].f)j++;if(b.f<=heap[j].f)break;heap[k]=heap[j];k=j}heap[k]=b}
+return a.i}
+seenG[root]=stamp;costG[root]=0;add(root,0)
+for(let loops=0;heap.length&&loops<140000;loops++){
+let i=pop();if(seenG[i]===-stamp)continue
+if(i===goal){best=i;break}
+seenG[i]=-stamp
+let x=i%cols,z=Math.floor(i/cols)
+for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){
+let j=i+a+cols*b
+if(x+a<0||x+a>=cols||z+b<0||z+b>=rows||seenG[j]===-stamp)continue
+let k=gridCost(j);if(k===255)continue
+let g=costG[i]+k*(a*b?1.414:1)
+if(seenG[j]===stamp&&costG[j]<=g)continue
+prevG[j]=i;costG[j]=g;seenG[j]=stamp
+let h=Math.hypot(x+a-gx,z+b-gz)
+if(h<min){min=h;best=j}
+add(j,g+h*50)}}
+if(best!==goal){if(location.hash==='#verify')console.log('RTS unreachable',root,goal,min);return null}
+let path=[to],last=goal
+for(let i=prevG[goal];i!==root;i=prevG[i]){
+if(last-i!==i-prevG[i])path.push(ground((i%cols+.5)*sizeG,(Math.floor(i/cols)+.5)*sizeG))
+last=i}
+return path.reverse()}
+function zone(p){return R.bases.reduce((a,b)=>a.p.distanceToSquared(p)<b.p.distanceToSquared(p)?a:b).j}
+function region(p){
+let x=Math.floor(p.x/1000),z=Math.floor(p.z/1000)
+return String.fromCharCode(65+Math.min(25,x))+(x>25?'′':'')+'-'+(z+1)}
+function marchTo(a,p){
+if(a.boat){a.pending=p.clone();dispatch(a);return true}
+let path=plan(a.p,p)
+if(!path)return false
+a.route=path;a.dest=p.clone();a.goal=localS(zone(p),p);a.i=0;a.walk=true
+return true}
+function advance(a,dt,pace){
+a.walk=false
+if(!a.route?.length)return
+let remaining=pace*dt
+while(remaining>.0001&&a.route){
+let end=a.route[a.i],dx=end.x-a.p.x,dz=end.z-a.p.z,d=Math.hypot(dx,dz)
+let move=Math.min(d,remaining)
+if(d>.001){
+a.yaw=Math.atan2(dx,dz);a.aim=a.yaw
+a.p.copy(ground(a.p.x+dx*move/d,a.p.z+dz*move/d))
+a.walk=true}
+remaining-=move
+if(d<=move+.001&&++a.i===a.route.length){a.route=null;a.dest=null;a.walk=false;break}}
+a.j=zone(a.p);a.s=localS(a.j,a.p)}
+function mapMove(p){
+if(!p||p.x<1||p.x>=W-1||p.z<1||p.z>=H-1)return
+let group=R.pick?[R.pick]:allies().filter(a=>a.j===R.front&&!a.boat)
+if(!group.length){notice('왼쪽 목록에서 부대를 먼저 선택하세요');return}
+let n=0
+for(let [i,a] of group.entries()){
+let point=ground(sat(p.x+(i%3)*7,1,W-1),sat(p.z+Math.floor(i/3)*7,1,H-1))
+if(marchTo(a,point))n++}
+notice(n?n+'개 부대 이동  ·  '+region(p):'지상 경로를 찾지 못했습니다. 연결된 육지를 선택하세요.')}
+function routeInk(){
+let a=R.pick;if(!a?.route)return
+let scale=sat(R.dist/240,.65,80),p=a.p
+for(let i=a.i;i<a.route.length;i++){
+let q=a.route[i],dx=q.x-p.x,dz=q.z-p.z,L=Math.hypot(dx,dz)
+let n=Math.min(60,Math.ceil(L/(5*scale)))
+for(let k=0;k<n;k++){
+let v=p.clone().lerp(q,k/n);v.y=height(v.x,v.z)+1.35*scale
+box(v,scale,scale,scale*2.6,0xf3ff65,Math.atan2(dx,dz))}
+p=q}
+box(a.dest.clone().add(vec(0,3*scale,0)),4*scale,6*scale,4*scale,0xffdc48)}
+function lost(u){
+if(u.side!==R.side)return
+let line=document.createElement('button'),p=u.p.clone()
+line.textContent=unitName(u)+' · '+region(p)+' 격파 '+Math.floor(t/60)+':'+String(Math.floor(t)%60).padStart(2,'0')
+line.onclick=()=>{R.follow=false;R.docked=false;R.view.copy(p);R.dist=135}
+$('rLost').prepend(line)
+$('rRecord').textContent='손실 기록 '+$('rLost').children.length+' ▾'
+notice(line.textContent)}
+let tinyTerrain
+function drawUnitMap(){
+let m=$('rMap'),c=m.getContext('2d'),w=m.width,h=m.height
+if(!tinyTerrain){
+tinyTerrain=document.createElement('canvas');tinyTerrain.width=w;tinyTerrain.height=h
+let pen=tinyTerrain.getContext('2d')
+for(let x=0;x<w;x++)for(let y=0;y<h;y++){
+let X=x*W/w,Z=y*H/h
+pen.fillStyle=sea(X,Z)?'#257192':height(X,Z)>90?'#3b6553':'#a2ad83';pen.fillRect(x,y,1,1)}
+pen.strokeStyle='#dddabe';pen.lineWidth=.48;pen.beginPath()
+for(let [width,l] of data.roads)if(width>=16){pen.moveTo(l[0]*w/W,l[1]*h/H);for(let i=2;i<l.length;i+=2)pen.lineTo(l[i]*w/W,l[i+1]*h/H)}
+pen.stroke()}
+c.clearRect(0,0,w,h);c.drawImage(tinyTerrain,0,0,w,h)
+c.fillStyle='#08243177';c.fillRect(0,0,w,h)
+for(let a of [...R.army,...R.reserve]){
+c.fillStyle=a===R.pick?'#fff449':a.side===R.side?'#5af9dc':'#f76c54'
+let d=a===R.pick?9:5;c.fillRect(a.p.x*w/W-d/2,a.p.z*h/H-d/2,d,d)}
+let x=R.view.x*w/W,y=R.view.z*h/H,d=Math.max(12,R.dist*h/H)
+if(R.pick?.route){let a=R.pick;c.beginPath();c.moveTo(a.p.x*w/W,a.p.z*h/H);for(let q of a.route.slice(a.i))c.lineTo(q.x*w/W,q.z*h/H);c.strokeStyle='#fbff61';c.lineWidth=1.6;c.stroke()}
+c.strokeStyle='#fff';c.strokeRect(x-d*cam.aspect/2,y-d/2,d*cam.aspect,d)}
+$('rMap').onpointerdown=e=>{
+e.stopPropagation()
+let r=$('rMap').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,z=(e.clientY-r.top)/r.height*H
+if(e.button===2)mapMove(ground(x,z))
+else{R.follow=false;R.docked=false;R.view=ground(x,z);R.dist=1450}}
+$('rRecord').onclick=()=>{$('rLost').hidden=!$('rLost').hidden}
+$('rStop').onclick=()=>{for(let a of allies())if(R.pick?a===R.pick:a.j===R.front){a.route=null;a.pending=null;a.dispatch=undefined;a.dest=null;a.walk=false}}
+$('rAll').onclick=()=>{R.follow=false;R.docked=false;R.view=vec(13500,0,7400);R.dist=Math.min(34000,Math.max(18500,30000/cam.aspect));$('rFocus').value='-1'}
+
+function allies(){return [...R.army,...R.reserve].filter(u=>u.side===R.side)}
+function unitName(u){return catalog[u.id][0]+' #'+u.rank}
+function statusOf(u){
+if(u.trip)return '상륙로 이동'
+if(u.boat)return t-u.boat.time<4?'승선 중':t-u.boat.time<10?'하선 중':'항구 대기'
+return u.route?'→ '+region(u.dest):u.walk?'이동 중':u.delay>0?'재장전':'대기'}
+function selectUnit(u,follow=false){
+R.pick=u;R.follow=follow;R.front=u.j;rSpawns(true)
+if(follow){R.docked=!!u.boat;R.dist=u.trip?195:u.boat?100:125;R.view.copy(u.p)}
+notice(unitName(u)+' 선택  ·  '+statusOf(u))}
+function dispatch(u,j=u.j){
+if(!u.boat||u.trip)return
+if(t-u.boat.time<10){u.dispatch=j;notice('하선 후 출발 예약');return}
+u.j=j;u.trip={from:u.p.clone(),to:beach.clone(),start:t,end:t+18}
+u.boat=null
+if(R.pick===u){R.follow=true;R.docked=false;R.dist=195}
+notice(unitName(u)+' 수송 시작  ·  '+rPost(j)+' 전선')}
+function transit(){
+for(let u of R.reserve){
+if(u.boat){
+let b=u.boat,d=t-b.time,x=31*(b.berth-1),z=Math.max(0,1-d/4)**2*103+7
+let f=sat((d-4)/6,0,1)
+u.p.set(quay.x+x+(u.id===0?5:0),2.84,quay.z+z-6-f*(53-b.row*9))
+u.walk=d>4&&d<10
+if(d>=10&&u.dispatch!==undefined)dispatch(u,u.dispatch)
+else if(d>=10&&!u.ready){u.ready=true;notice(unitName(u)+' 하선 완료 · 출발 명령 대기')}}
+if(u.trip){
+let a=u.trip,f=sat((t-a.start)/(a.end-a.start),0,1)
+u.p.lerpVectors(a.from,a.to,f)
+u.p.y=Math.max(2.8,height(u.p.x,u.p.z)+.25);u.yaw=u.aim=Math.atan2(a.to.x-a.from.x,a.to.z-a.from.z)
+if(f===1){
+u.trip=null;u.yaw=Math.atan2(sectors[u.j][2],sectors[u.j][3])+Math.PI;u.aim=u.yaw
+u.arrived=true;R.army.push(u);marchTo(u,u.pending||node(u.j,u.s,u.r));u.pending=null
+if(R.pick===u&&R.follow){R.front=u.j;R.dist=152;R.docked=false;rSpawns(true)}
+notice(unitName(u)+' 상륙로 통과')}
+else continue}
+if(!u.arrived)rModel(u)}
+R.reserve=R.reserve.filter(u=>!u.arrived)}
+$('rFold').onclick=()=>{$('rRoster').classList.toggle('fold')}
+$('rLocate').onclick=()=>{if(R.pick)selectUnit(R.pick,true)}
+$('rSend').onclick=()=>{if(R.pick)dispatch(R.pick)}
+$('rAccept').onclick=()=>{if(R.bases.every(b=>b.own===R.side))finish(true,'세 전선 점령 · 지휘 종료')}
+function updateRoster(){
+let list=allies(),ids=list.map(a=>a.rank).join(',')
+if(R.ids!==ids){
+R.ids=ids
+for(let el of [...roster.children,...badges.children])if(!list.some(a=>a.rank===+el.dataset.rank))el.remove()
+for(let a of list)if(!a.tab){
+let button=document.createElement('button'),label=document.createElement('button')
+button.dataset.rank=label.dataset.rank=a.rank;button.id='unit'+a.rank;label.id='tag'+a.rank
+button.innerHTML=rPost(a.j)+' · '+unitName(a)+'<small></small>';label.textContent=unitName(a)
+button.onclick=()=>{selectUnit(a,true);if(innerWidth<800)$('rRoster').classList.add('fold')}
+label.onclick=()=>selectUnit(a)
+roster.prepend(button);badges.append(label);a.tab=button;a.label=label}}
+$('rFold').textContent='아군 '+list.length+'부대 '+($('rRoster').classList.contains('fold')?'▸':'▾')
+$('rLocate').hidden=!R.pick;$('rSend').hidden=!R.pick?.boat
+$('rSend').textContent=R.pick?.dispatch!==undefined?'출발 예약됨':'선택 부대 출발'
+$('rAccept').hidden=!R.bases.every(b=>b.own===R.side)
+let occupied=[]
+for(let a of list){
+a.tab.firstChild.textContent=unitName(a)+'  ·  '+(a.boat?'상륙항':region(a.p));let info=statusOf(a)+'  ·  '+Math.ceil(a.hp)+'/'+a.max
+if(a.tab.lastChild.textContent!==info)a.tab.lastChild.textContent=info
+a.tab.classList.toggle('active',a===R.pick);a.label.classList.toggle('active',a===R.pick)
+let p=a.p.clone().add(vec(0,4,0)).project(cam),x=(1+p.x)*innerWidth/2,y=(1-p.y)*innerHeight/2-13
+a.label.hidden=p.z>1||p.z< -1||x<8||x>innerWidth-8||y<85||y>innerHeight-75
+if(a.label.hidden)continue
+while(occupied.some(q=>Math.abs(q.x-x)<85&&Math.abs(q.y-y)<26))y-=27
+if(y<85){a.label.hidden=true;continue}
+occupied.push({x,y});a.label.style.left=x+'px';a.label.style.top=y+'px'
+if(a.trip)a.label.textContent=unitName(a)+' · '+statusOf(a)
+else a.label.textContent=unitName(a)}}
+
 function rInit(){
+$('rLost').replaceChildren();$('rRecord').textContent='손실 기록 0 ▾';roster.replaceChildren();badges.replaceChildren();$("rRoster").classList.toggle("fold",innerWidth<800)
 let side=mode-3
-R={side,boats:[],planes:[],dock:0,front:1,cash:[850,850],army:[],bases:[0,1,2].map(i=>({s:130,p:node(i,130),j:i,own:-1,v:0})),won:[0,0],kills:[0,0],ev:evacSetup(),balls:[],sites:[],next:2,turn:0,until:0,serial:0,paid:0}
+R={side,reserve:[],boats:[],planes:[],dock:0,front:1,cash:[850,850],army:[],bases:[0,1,2].map(i=>({s:130,p:node(i,130),j:i,own:-1,v:0})),won:[0,0],kills:[0,0],ev:evacSetup(),balls:[],sites:[],next:42,turn:0,until:0,serial:0,paid:0}
 ui.classList.add('rts');$('rHud').hidden=false
 $('rGoal').value='';moveView(1);$('rShop').replaceChildren()
 for(let j=0;j<3;j++){
@@ -4255,20 +4478,20 @@ R.bases.forEach((b,j)=>{if(j===R.front&&b.own===R.side)el.add(new Option('증원
 el.value=R.bases[+v]?.own===R.side?v:'-1'}
 function spawn(side,id,s,j=R.front){
 let c=catalog[id],a=Math.atan2(sectors[j][2],sectors[j][3])+(side?Math.PI:0),r=[-5.8,0,5.8][R.serial++%3]
-R.army.push({p:node(j,s,r),j,goal:130,id,s,r,side,yaw:a,aim:a,max:c[2],hp:c[2],delay:.48,rank:R.serial,roof:id<2})}
+R.army.push({p:node(j,s,r),j,goal:s,id,s,r,side,yaw:a,aim:a,max:c[2],hp:c[2],delay:.48,rank:R.serial,roof:id<2})}
 function buy(id){
 if(paused||!menu.hidden||R.cash[R.side]<catalog[id][1])return
 let a=R.side,base=R.bases[+$('rSpawn').value],s=base?.own===a?base.s:a?253:7
 if(id===6){
 let k=R.front;bomber(k);commandFront(k)
 notice(rPost(k)+' 거점 항공 지원 요청')}
-else if(a&&id===5){landing(R.front,id);portView()}else {spawn(a,id,s);notice(catalog[id][0]+' 투입 완료')}
+else if(a&&id===5){landing(R.front,id);portView()}else {spawn(a,id,s);let added=R.army.at(-1);selectUnit(added,true);notice(catalog[id][0]+' 투입 완료')}
 R.cash[a]-=catalog[id][1];updateShop()}
 function updateShop(){
 $('rGold').textContent='₩ '+Math.floor(R.cash[R.side])
 for(let b of $('rShop').children)b.disabled=paused||R.cash[R.side]<+b.dataset.cost}
-function launch(side,p,s,dmg,air=false,j=1){
-R.balls.push({j,side,p:p.clone(),s,dmg,air,start:t,end:t+(air?2.35:1.75),land:node(j,s,0)})
+function launch(side,p,s,dmg,air=false,j=1,impact=null){
+R.balls.push({j,side,p:p.clone(),s,dmg,air,start:t,end:t+(air?2.35:1.75),land:impact||node(j,s,0)})
 boom()}
 function trajectories(){
 for(let b of R.balls){
@@ -4282,26 +4505,26 @@ box(q,1.15,.91,1.15,0xffefb0)}
 for(let j=0;j<32;j++){let a=j*Math.PI/16
 box(b.land.clone().add(vec(radius*Math.sin(a),.8,radius*Math.cos(a))),radius*.2,.55,.86,0xff291b,a)}
 if(f>=1){
-for(let u of R.army)if(u.j===b.j&&u.side!==b.side&&Math.abs(u.s-b.s)<radius)u.hp-=b.dmg
-for(let h of R.sites)if(h.j===b.j&&h.down===null&&Math.abs(h.s-b.s)<18)h.down=t
+for(let u of R.army)if(u.side!==b.side&&u.p.distanceTo(b.land)<radius)u.hp-=b.dmg
+for(let h of R.sites)if(h.down===null&&h.p.distanceTo(b.land)<radius+7)h.down=t
 shots.push({a:b.land,b:b.land,t,dead:true});boom()}}
 R.balls=R.balls.filter(b=>b.end>t)}
 function evac(dt){
 let {local,doors,e}=R.ev
 while(R.ev.done<e.length&&e[R.ev.done]<=t)R.ev.done++
 let paid=Math.floor(R.ev.done/e.length*10)
-R.cash[0]+=(paid-R.paid)*42;R.paid=paid
+R.cash[0]+=(paid-R.paid)*6;R.paid=paid
 for(let k=0;k<3;k++)for(let {s,r} of doors){
 let p=node(k,s,r),m=part(p,.073)
 m(0,1.6,0,6,3.6,4,0x17565b);m(0,3.6,0,6.4,.44,4.5,0x25b8a2)
 m(0,4,0,3,.25,1,0xffffff);m(0,4,0,1,.25,3,0xffffff)}
 for(let [j,w]of local.entries()){
-if(w.end<=t)continue
+if(w.end<=t||w.delay>t+5)continue
 let f=sat((t-w.delay)/(w.end-w.delay),0,1)
 let p=node(w.j,w.s+(w.goal.s-w.s)*f,w.r+(w.goal.r-w.r)*f)
 soldier(p,w.goal.s>w.s?-1.5:1.64,[0xe25c4f,0x397ab9,0xffd08b,0x66ad74][j%4],f?Math.sin(t*10+j)*.32:0,true)}
 let pct=Math.floor(100*R.ev.done/e.length)
-$('rCount').textContent='가상 대피소  ·  시민 대피 '+pct+'%   '+R.ev.done.toLocaleString()+' / '+e.length.toLocaleString()+'명　 수비대 보너스 +'+paid*42
+$('rCount').textContent='가상 대피소  ·  시민 대피 '+pct+'%   '+R.ev.done.toLocaleString()+' / '+e.length.toLocaleString()+'명　 수비대 보너스 +'+paid*6+' / 60'
 $('rProgress').style.width=pct+'%'}
 function ruins(){
 for(let h of R.sites){
@@ -4326,7 +4549,7 @@ if(u.id===3)box(u.p.clone().add(vec(Math.sin(u.aim)*4,5,Math.cos(u.aim)*4)),.93,
 if(u.id===5)m(0,4,0,3,.51,3,0xe38438)}}
 function force(dt){
 let side=R.side,ai=1-side
-if(t>=R.next){
+if(t>=R.next&&R.army.filter(u=>u.side===ai).length<24){
 let j=[1,0,2,1,2,0][R.turn%6]
 let weak=R.bases.filter(b=>b.own!==ai)
 if(weak.length&&R.turn%3)j=weak[R.turn%weak.length].j
@@ -4334,45 +4557,46 @@ let count=R.army.filter(u=>u.j===j&&u.side!==ai&&u.id===2).length
 let id=count>=2?(ai?3:1):[0,2,3,ai?5:1,2,0][R.turn%6],cost=catalog[id][1]
 if(R.cash[ai]>=cost){
 R.cash[ai]-=cost
-if(ai&&id===5)landing(j,5);else spawn(ai,id,R.bases[j].own===ai?130:ai?254:6,j);R.turn++;R.next=t+3.8}
+if(ai&&id===5)landing(j,5);else spawn(ai,id,R.bases[j].own===ai?130:ai?254:6,j);R.turn++;R.next=t+9}
 else R.next=t+.6}
 let radars=R.army.filter(u=>u.id===4)
 for(let a of R.army){
 if(a.hp<=0)continue
 let c=catalog[a.id],enemy=null,dist=Infinity
-for(let b of R.army)if(a.j===b.j&&b.hp>0&&a.side!==b.side&&Math.abs(a.s-b.s)<dist){dist=Math.abs(a.s-b.s);enemy=b}
-a.delay-=dt*(radars.some(b=>b.j===a.j&&b.side===a.side&&Math.abs(b.s-a.s)<48)?1.45:1)
-let goal=a.side===side&&a.goal!==130
-let dir=a.side?-1:1,dest=a.side===side?a.goal:130
-if(a.id===4&&enemy&&!goal)dest=enemy.s-dir*31
-let move=sat(dest-a.s,-c[3]*dt,c[3]*dt)
-if(enemy&&dist<=c[4]&&a.id!==4){
+for(let b of R.army)if(b.hp>0&&a.side!==b.side){let d=b.p.distanceTo(a.p);if(d<dist){dist=d;enemy=b}}
+a.delay-=dt*(radars.some(b=>b.side===a.side&&b.p.distanceTo(a.p)<48)?1.45:1)
+if(a.side===ai&&t>=40&&!a.route&&dist>c[4]&&(!a.think||a.think<t)){
+a.think=t+8
+let dest=R.bases[a.j].p
+if(a.p.distanceTo(dest)<26){
+let next=R.bases.find(b=>b.own!==ai)
+if(next)dest=next.p;else if(enemy)dest=enemy.p}
+if(a.p.distanceTo(dest)>12)marchTo(a,dest)}
+let engage=enemy&&dist<c[4]&&a.id!==4
+if(engage){
 a.aim=Math.atan2(enemy.p.x-a.p.x,enemy.p.z-a.p.z)
-if(!goal||move*dir>=0)move=0
 if(a.delay<=0){
-if(a.id===3)launch(a.side,a.p.clone().add(vec(0,6,0)),enemy.s,c[5],false,a.j)
-else{
-let dmg=a.id===1?(enemy.id>=2?4:1):c[5]
-shoot(a,enemy);enemy.hp-=dmg-1}
+if(a.id===3)launch(a.side,a.p.clone().add(vec(0,6,0)),enemy.s,c[5],false,a.j,enemy.p.clone())
+else{let dmg=a.id===1?(enemy.id>=2?4:1):c[5];shoot(a,enemy);enemy.hp-=dmg-1}
 a.delay=c[6]}}
-if(R.army.some(b=>b!==a&&b.j===a.j&&b.side===a.side&&b.r===a.r&&(b.s-a.s)*move>0&&Math.abs(b.s-a.s)<9))move=0
-a.walk=Math.abs(move)>.01;a.s=sat(a.s+move,4,256);a.p=node(a.j,a.s,a.r)}
+if(!engage||a.side===side&&a.route)advance(a,dt,c[3]*(a.dest&&a.dest.distanceTo(a.p)>200?5:1.5))
+else a.walk=false}
 trajectories()
 R.army=R.army.filter(u=>{
 if(u.hp>0)return true
-R.kills[1-u.side]++;R.cash[1-u.side]+=45;return false})
-if(R.pick&&!R.army.includes(R.pick))R.pick=null;for(let u of R.army){rModel(u);if(R.pick===u)for(let i=0;i<20;i++)box(u.p.clone().add(vec(5*Math.sin(i*.314),.4,5*Math.cos(i*.314))),1.25,.25,1.25,0xcfff33)}}
+lost(u);R.kills[1-u.side]++;R.cash[1-u.side]+=45;return false})
+if(R.pick&&!R.army.includes(R.pick)&&!R.reserve.includes(R.pick)){notice(unitName(R.pick)+" 격파됨");R.pick=null;R.follow=false};for(let u of R.army){rModel(u);if(R.pick===u)for(let i=0;i<20;i++)box(u.p.clone().add(vec(5*Math.sin(i*.314),.4,5*Math.cos(i*.314))),1.25,.25,1.25,0xcfff33)}}
 function points(dt){
 for(let [j,b]of R.bases.entries()){
 let n=[0,0]
-for(let u of R.army)if(u.j===j&&Math.abs(u.s-b.s)<20)n[u.side]+=u.id===0?2:1
+for(let u of R.army)if(u.p.distanceTo(b.p)<25)n[u.side]+=u.id===0?2:1
 let lead=Math.sign(n[1]-n[0])
 if(lead)b.v=sat(b.v+lead*dt/2,-1,1)
 let k=b.v===1?1:b.v===-1?0:-1
 if(k!==-1&&b.own!==k){
-b.own=k;R.cash[k]+=k?180:90;rSpawns()
-notice(rSide(k)+' '+rPost(j)+' 점령  ·  +'+(k?180:90))}
-if(b.own>=0)R.won[b.own]+=dt
+b.own=k;let award=b.claimed?.[k]?0:k?120:60;(b.claimed??=[])[k]=true;R.cash[k]+=award;rSpawns()
+notice(rSide(k)+' '+rPost(j)+' 점령  ·  +'+award)}
+
 let p=node(j,b.s,8),m=part(p,0)
 m(0,5,0,.51,10,.5,0x373737);m(2.3,9,0,4.5,3,.4,b.own<0?0xeeeeee:b.own?0xff7139:0x14d6ca)
 let label=rPost(j)+' '+(b.own<0?'중립':rSide(b.own))+(lead&&Math.abs(b.v)<1?' '+Math.floor(50+lead*b.v*50)+'%':'')
@@ -4380,16 +4604,16 @@ if(R.dist>1100)label+='  ·  '+R.army.filter(u=>u.side===R.side&&u.j===j).length
 b.btn.className=(b.own<0?'':b.own===R.side?'mine':'theirs')+(R.front===j?' selected':'')}
 for(let k of [0,1]){
 let own=R.bases.filter(b=>b.own===k).length
-R.cash[k]+=dt*((k===R.side?32:34)+own*5)
-if(k===R.side)$('rIncome').textContent='+'+(32+own*5)+'/초  ·  '+R.army.filter(a=>a.side===k).length+'부대  ·  '+R.kills[k]+'격파'
-if(R.won[k]>=120){finish(k===R.side,rSide(k)+' 승리  ·  120점 달성');return}}}
+R.cash[k]+=dt*((k===R.side?16:14)+own*2);R.won[k]=own
+if(k===R.side)$('rIncome').textContent='+'+(16+own*2)+'/초  ·  '+R.army.filter(a=>a.side===k).length+'부대  ·  '+R.kills[k]+'격파'
+}}
 function rStep(dt){
-wharf();flyby();evac(dt);force(dt);points(dt);ruins();updateShop()
+wharf();transit();routeInk();flyby();evac(dt);force(dt);points(dt);ruins();updateShop()
 let alert=t<8
 $('rFeed').classList.toggle('alert',alert)
 $('rTag').textContent=alert?'JH24  |  가상 훈련':'JH24  |  가상 뉴스'
-$('rMessage').textContent=alert?'[게임 속 민방위 경보] 시민들이 훈련용 대피소로 이동합니다. 실제 경보가 아닙니다.':t<R.until?R.msg:['거점당 초당 1점 · 120점 선취 시 승리. 드래그·WASD 이동 / 휠 확대 / 부대 선택 후 도로 클릭','점령한 거점에서 증원할 수 있습니다. 격파 보상은 45입니다.','초록 십자가는 게임 전용 대피소입니다. 실제 대피 안내로 사용할 수 없습니다.'][Math.floor(t/6)%3]
-return rPost(R.front)+' 전선 · '+rSide(R.side)+' 지휘　 수비 '+Math.floor(R.won[0])+' : '+Math.floor(R.won[1])+' 공격　 / 120점'}
+$('rMessage').textContent=alert?'[게임 속 민방위 경보] 시민들이 훈련용 대피소로 이동합니다. 실제 경보가 아닙니다.':t<R.until?R.msg:['세 거점을 모두 점령하고 승리 확정 · 시간 제한 없음 · 부대 선택 후 도로 클릭','점령한 거점에서 증원할 수 있습니다. 격파 보상은 45입니다.','초록 십자가는 게임 전용 대피소입니다. 실제 대피 안내로 사용할 수 없습니다.'][Math.floor(t/6)%3]
+return rPost(R.front)+' 전선 · '+rSide(R.side)+' 지휘　 수비 '+Math.floor(R.won[0])+' : '+Math.floor(R.won[1])+' 공격　 · '+Math.floor(t/60)+':'+String(Math.floor(t)%60).padStart(2,'0')}
 const sectors=[[7307,2394,-.99329,-.11566],[11070.446,3781.122,-.997298,.073466],[19516,6291,-.8623,-.5062]]
 function node(j,s,r=0){
 let [a,b,u,v]=sectors[j],x=a+s*u-r*v,z=b+s*v+r*u
@@ -4397,35 +4621,32 @@ return vec(x,roadLevel(x,z)+.24,z)}
 function localS(j,p){let [x,z,u,v]=sectors[j];return sat((p.x-x)*u+(p.z-z)*v,4,256)}
 const input=new Map()
 function moveView(j,zoom=1){
-R.docked=false;R.view=j<0?vec(12200,0,5850):node(j,130)
+R.follow=false;R.docked=false;R.view=j<0?vec(12200,0,5850):node(j,130)
 R.dist=j<0?Math.min(31500,Math.max(12700,17500/cam.aspect)):Math.max(218,320/cam.aspect)*zoom
 if(j>=0)R.front=j
 $('rFocus').value=String(j)}
 function commandFront(j){
-R.pick=null;R.front=j;moveView(j);rSpawns(true)
+R.front=j;moveView(j);rSpawns(true)
 notice(rPost(j)+' 전선  ·  증원 위치를 선택하세요')}
 function nearestScreen(x,y){
 let pick=null,d=28
-for(let a of R.army)if(a.side===R.side){
+for(let a of allies()){
 let p=a.p.clone().add(vec(0,3,0)).project(cam),v=Math.hypot((p.x+1)*innerWidth/2-x,(1-p.y)*innerHeight/2-y)
-if(p.z<1&&v<d){d=v;pick=a}}
+if(p.z<1&&v<d&&R.dist<1100){d=v;pick=a}}
 return pick}
-function setOrder(s){
-let group=R.army.filter(a=>a.side===R.side&&a.j===R.front&&(!R.pick||a===R.pick))
-for(let a of group)a.goal=s
-notice(group.length?group.length+'개 부대 명령 접수':'현재 전선에 부대를 먼저 증원하세요')}
+function setOrder(s){mapMove(node(R.front,s))}
 function lookup(x,y){
 let ray=new T.Raycaster();ray.setFromCamera({x:x/innerWidth*2-1,y:1-y/innerHeight*2},cam)
 return ray.ray.intersectPlane(new T.Plane(vec(0,1,0),-R.view.y),new V())}
 function mapInput(){return active&&menu.hidden&&mode>=3}
 function shiftMap(dx,dy){
 let k=R.dist*.88/innerHeight
-if(dx||dy)R.docked=false;R.view.x=sat(R.view.x+dx*k,0,W);R.view.z=sat(R.view.z+dy*k,0,H)
+if(dx||dy){R.docked=false;R.follow=false;}R.view.x=sat(R.view.x+dx*k,0,W);R.view.z=sat(R.view.z+dy*k,0,H)
 R.view.y=height(R.view.x,R.view.z)}
 ui.addEventListener('wheel',e=>{
-if(!mapInput()||e.target.closest('select,button,#rDesk'))return
+if(!mapInput()||e.target.closest('select,button,#rDesk,#rRoster'))return
 e.preventDefault()
-let p=lookup(e.clientX,e.clientY),f=sat(R.dist*Math.exp(e.deltaY*.0014),42,34000)/R.dist
+R.follow=false;let p=lookup(e.clientX,e.clientY),f=sat(R.dist*Math.exp(e.deltaY*.0014),42,34000)/R.dist
 if(p)R.view.lerp(p,1-f)
 R.dist*=f;shiftMap(0,0)},{passive:false})
 ui.oncontextmenu=e=>{if(mapInput())e.preventDefault()}
@@ -4448,40 +4669,51 @@ ui.onpointerup=e=>{
 let a=input.get(e.pointerId);input.delete(e.pointerId)
 if(!a||a.moved>6||!mapInput())return
 let v=nearestScreen(a.x,a.y),p=lookup(a.x,a.y)
-if(v&&e.button===0){R.pick=R.pick===v?null:v;R.front=v.j;rSpawns(true);notice(R.pick?catalog[v.id][0]+' 선택  ·  이동할 도로를 누르세요':'전선 전체 지휘');return}
+if(v&&e.button===0){selectUnit(v);return}
 if(!p)return
-if(R.docked)return;let j=R.bases.reduce((a,b)=>a.p.distanceTo(p)<b.p.distanceTo(p)?a:b).j
-if(R.dist>1100){commandFront(j);return}
-if(node(j,localS(j,p)).distanceTo(p)>60){R.pick=null;notice('전선 도로 위를 눌러 이동 지점을 지정하세요');return}
-if(R.front!==j){R.front=j;R.pick=null;rSpawns(true)}
-setOrder(localS(j,p))}
-$('rFocus').onchange=()=>{let j=+$('rFocus').value;if(j===-2)portView();else if(j<0)moveView(-1);else commandFront(j)}
+if(R.dist>1100&&!R.pick&&e.button===0){R.view.copy(p);shiftMap(0,0);R.dist=690;return}
+mapMove(p)}
+$('rFocus').onchange=()=>{let j=+$('rFocus').value;if(j===-2)portView();else if(j<0)$('rAll').click();else commandFront(j)}
 $('rGoal').onchange=()=>{
 let g=+$('rGoal').value
 if(g===-1){R.pick=null;notice('현재 전선 전체 선택')}
 else setOrder(g===3?R.side?5:255:g===2?R.side?234:26:130)
 $('rGoal').value=''}
 function rView(){
+if(R.follow&&R.pick)R.view.copy(R.pick.p);
 let badge=$('rUnit')
 badge.hidden=!R.pick
-if(R.pick){let a=R.pick;badge.textContent=rPost(a.j)+'  /  '+catalog[a.id][0]+' '+a.rank+'　내구도 '+Math.ceil(a.hp)+' / '+a.max+'　'+(a.walk?'이동':a.delay>0?'재장전':'대기')}
+if(R.pick){let a=R.pick;badge.textContent=region(a.p)+'  /  '+catalog[a.id][0]+' '+a.rank+'　내구도 '+Math.ceil(a.hp)+' / '+a.max+'　'+statusOf(a)}
 
 let dx=+keys.has('KeyD')-keys.has('KeyA'),dz=+keys.has('KeyS')-keys.has('KeyW')
 if(dx||dz){let ds=Math.min(50,performance.now()-(R.last||performance.now()))*.00085*innerHeight;shiftMap(dx*ds,dz*ds)}
 R.last=performance.now()
 cam.position.copy(R.view).add(vec(0,R.dist*(R.docked?.68:1),R.dist*(R.docked?.68:.17)));cam.lookAt(R.view)
-cam.near=Math.max(.4,R.dist*.002);cam.updateProjectionMatrix();cam.updateMatrixWorld()
+cam.near=Math.max(.4,R.dist*.002);cam.updateProjectionMatrix();cam.updateMatrixWorld();updateRoster();drawUnitMap()
 for(let a of R.bases){
 let v=a.p.clone().add(vec(0,11,0)).project(cam)
 a.btn.hidden=Math.abs(v.x)>.96||Math.abs(v.y)>.8
 a.btn.style.left=(1+v.x)*innerWidth/2+'px';a.btn.style.top=((1-v.y)*innerHeight/2-31)+'px'}}
 
+if(location.hash==='#verify')window.worldCheck=()=>[R.pick?.rank,R.pick?.p.toArray(),R.pick?.dest?.toArray(),R.army.length,$('rLost').children.length,R.dist,R.paid]
+if(location.hash==='#verify')window.inspectOps=()=>[R.pick?.rank,R.reserve.map(u=>[u.rank,statusOf(u)]),R.army.map(u=>[u.rank,u.s,u.goal]),R.follow,R.paid,menu.hidden]
 if(location.hash==='#verify')window.rCheck=(n=0)=>{for(let i=0;i<n&&menu.hidden&&!paused;i++)step(.1);return [mode,Math.floor(t),R.cash.map(Math.floor),R.won.map(Math.floor),R.kills,R.ev.done,R.ev.e.length,R.sites.filter(h=>h.down!==null).length,R.army.length,$('wTitle').textContent,R.dist]}
 
 const quay=vec(pavilion.x-315,0,pavilion.z+515)
-function landing(j,id){R.boats.push({j,id,time:t,berth:R.dock++%3});notice('상륙함 출발 · '+rPost(j)+' 전선 '+catalog[id][0]+' 수송 중')}
+let beach=quay.clone()
+for(let d=80;d<2000;d+=5){beach=ground(quay.x,quay.z-d);if(!sea(beach.x,beach.z)&&beach.y>2&&gridCost(Math.floor(beach.z/sizeG)*cols+Math.floor(beach.x/sizeG))!==255)break}
+function landing(j,id){
+let berth=R.dock++%3,row=R.boats.filter(b=>b.berth===berth).length%5
+let b={j,id,time:t,berth,row};R.boats.push(b)
+for(let type of id===5?[5,0]:[id]){
+spawn(1,type,type===0?242:253,j)
+let a=R.army.pop();a.boat=b;a.yaw=a.aim=Math.PI;a.p.copy(quay);R.reserve.push(a)
+if(!R.side){a.dispatch=j;a.goal=130}}
+notice('상륙함 출발 · '+rPost(j)+' 전선 '+catalog[id][0]+' 수송 중')}
 function wharf(){
-let wh=part(quay,0)
+let wh=part(quay,0),L=quay.z-beach.z
+wh(0,2,-(L+76)/2,18,1.5,Math.max(4,L-76),0x656a69)
+for(let k of [-8,8])wh(k,3,-(L+76)/2,.52,.76,Math.max(4,L-76),0xe6dac3)
 wh(0,1,-47,104,3,58,0x797f7f);wh(0,2.6,-18,105,.35,1.8,0xcbbf98)
 for(let k=-1;k<=1;k++){
 wh(k*31,2.56,-46,15,.12,53,0x50595c)
@@ -4498,13 +4730,7 @@ m(k*8.3,4.1,0,1.34,3.4,41,0x586a67);m(k*7,6.1,11,1.7,5,3,0x213136)
 if(d<4||d>10)for(let i=0;i<9;i++)m(k*(10+i*.49),.32,14+i*3,.88,.6,4,0xc9fbf7)}
 let drop=sat((d-3.5)*1.6,0,1)
 box(p.clone().add(vec(0,2.67+3.7*(1-drop),-20-drop*3.7)),14,.5,8,0x536057,0,(1-drop)*1.57)
-if(d<10){
-let run=sat((d-4)/6,0,1),q=p.clone().add(vec(0,2.81,-6-run*55))
-if(b.id>1)tank({p:q,yaw:Math.PI,aim:Math.PI,hp:1,max:1},true)
-for(let j=0;j<10;j++)soldier(q.clone().add(vec(j%2?5:-5,0,Math.floor(j/2)*2)),Math.PI,0x945445,Math.sin(t*9+j)*.27)}
-if(d>=10&&!b.done){spawn(1,b.id,251,b.j);if(b.id===5)spawn(1,0,241,b.j);b.done=true
-notice(rPost(b.j)+' 전선 상륙 부대 도착')
-if(R.docked&&b.j===R.front)commandFront(b.j)}}
+}
 R.boats=R.boats.filter(b=>t-b.time<16)}
 function bomber(j){R.planes.push({j,start:t});notice(rPost(j)+' 전선 폭격기 진입')}
 function flyby(){
@@ -4519,9 +4745,10 @@ m(k*4,-1.1,-2,2.2,2,8,0x242d33);m(k*4,-1.1,-7,1.26,1.1,2,0xff9c30)}
 for(let i=0;i<3;i++)if(d>=2.46+i*.52&&!(b.mask&(1<<i))){
 b.mask=(b.mask||0)|(1<<i);launch(1,p,156-i*26,6,true,b.j)}}
 R.planes=R.planes.filter(b=>t-b.start<6.7)}
-function portView(){R.view=quay.clone();R.dist=130;R.docked=true;$('rFocus').value='-2'}
+function portView(){R.pick=null;R.follow=false;R.view=quay.clone();R.dist=130;R.docked=true;$('rFocus').value='-2'}
 
-function choose(title='진해 전쟁 모드',desc='진해 지도에서 펼쳐지는 가상 게임입니다. RTS는 거점당 초당 1점, 먼저 120점을 얻으면 승리합니다. 대피소와 전투 건물은 모두 가상입니다.'){
+
+function choose(title='진해 전쟁 모드',desc='진해 지도에서 펼쳐지는 가상 게임입니다. 아군 목록에서 부대를 선택하세요. A·B·C를 모두 점령한 후 직접 승리를 확정합니다. 시간 제한은 없습니다. 대피소와 전투 건물은 모두 가상입니다.'){
 quiet();keys.clear();menu.hidden=false;play.hidden=true;layer.visible=false
 $('wTitle').textContent=title;$('wDesc').textContent=desc;$('wAgain').hidden=mode<0}
 function open(){
