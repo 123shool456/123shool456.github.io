@@ -120,7 +120,38 @@ body[data-light="2"] #weather [data-time][aria-pressed=true]{background:#ffda97;
 <div id="airBar"><div id="airInfo"><span id="airCat"></span><span id="airPlace"></span><span id="airNo"></span></div>
 <div id="airLine"><strong id="airTitle"></strong><button id="airGo">현장 둘러보기 ↗</button></div>
 <div id="airText"></div><div id="airMeter"></div></div></section>
-<style>@media(max-width:530px){#airCtrl{max-width:100%;flex-wrap:wrap;justify-content:space-between}#airCtrl :is(button,select){font-size:11px;padding:8px 5px}#airList{max-width:85px}#airTitle{font-size:17px}#airText{font-size:13px}}</style><div id="find"><input id="queryTown" placeholder="상호 · 학교 · 주소 검색" aria-label="아파트와 상점 검색" autocomplete="off"><div id="nearbyButtons"><button id="quick0">다이소</button><button id="quick1">학교</button><button id="quick2">학원가</button><button id="quick3">식당</button></div><button id="airOpen"><b>JH24</b> 가상 뉴스 보기 <span>▶</span></button><button id="bellTour">진해구청 · 제야의 종</button><div id="matches" hidden></div></div>
+<style>@media(max-width:530px){#airCtrl{max-width:100%;flex-wrap:wrap;justify-content:space-between}#airCtrl :is(button,select){font-size:11px;padding:8px 5px}#airList{max-width:85px}#airTitle{font-size:17px}#airText{font-size:13px}}</style><style>
+#warOpen{display:flex;align-items:center;justify-content:space-between;margin:0 7px 7px;width:calc(100% - 14px);padding:8px 10px;border-radius:7px;background:#29352d;color:#fff;font-size:12px}#warOpen b{color:#e2fc89;font:bold 12px Consolas}
+.warMode :is(header,#dock,aside,#find,#pins,details,#trips,#bellStatus,#streetName,#fx){display:none!important}
+#battle[hidden],#battle [hidden]{display:none!important}
+#battle{position:fixed;inset:0;z-index:11;color:white;touch-action:none;user-select:none;background:linear-gradient(#06110b70,transparent 20%,transparent 74%,#08111075);font:600 14px "Malgun Gothic",sans-serif;letter-spacing:-.4px}
+#battle button{background:#24322eef;color:white;padding:11px 15px;border:1px solid #ffffff35;border-radius:6px;touch-action:none;font-size:13px}
+#battle button:hover,#battle button.active,#battle button:active{background:#d6fa72;color:#19231f}
+#battle .acid{color:#d6fa72}#battle .hot{color:#ffb283}
+#wMenu{position:absolute;inset:0;background:#091416ad;display:grid;place-items:center;overflow:auto;backdrop-filter:blur(5px)}
+#wPanel{width:min(94vw,800px);padding:28px;background:#101e20f5;border-top:4px solid #d6fa72;box-shadow:0 30px 100px #0006}
+#wPanel h2{font-size:clamp(24px,4vw,44px);margin:8px 0 15px;letter-spacing:-2px}
+#wPanel p{font-weight:400;color:#c7d6d6;line-height:1.6;margin:5px 0 20px;word-break:keep-all}
+#wCards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+#battle #wCards button{text-align:left;display:flex;flex-direction:column;gap:10px;line-height:1.6;padding:18px;word-break:keep-all;font-weight:500}
+#wCards strong{font-size:21px}#wCards small,#wPanel>small{font:bold 13px Consolas;letter-spacing:2px}
+#wTop,#wBottom{position:absolute;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;width:100%;padding:0 10px;z-index:2;pointer-events:none}
+#wTop{top:14px}#wBottom{bottom:30px}#battle button{pointer-events:auto}
+#wStats,#wTip,#wReport{background:#122022ef;border-radius:6px;padding:11px 16px;line-height:1.5;text-align:center;font-variant-numeric:tabular-nums}
+#wReport{position:absolute;top:72px;left:50%;transform:translateX(-50%);font-size:12px;color:#fff5af;pointer-events:none}
+#battle #wMarks button{position:absolute;transform:translate(-50%,-50%);padding:6px 10px;border:1px solid #edffa4;color:#edffa4;background:#10241ff2;white-space:nowrap;box-shadow:0 3px 12px #0005}
+#battle #wMarks button.active{background:#cafa63;color:#14211a}
+#wPad{display:flex;gap:4px}#wTip{font-size:12px}
+@media(max-width:760px){#wPanel{padding:16px}#wCards{grid-template-columns:1fr}#battle #wCards button{gap:3px;padding:10px}#wCards strong{font-size:17px}#battle button,#battle #wMarks button{padding:7px;font-size:11px}#wStats,#wTip{font-size:11px;padding:6px}#wTop{top:6px}#wReport{top:85px;width:max-content;max-width:94vw;padding:6px}#wBottom{bottom:23px;gap:3px}#wTip{width:100%}}
+</style>
+<div id="battle" hidden>
+<div id="wPlay" hidden><div id="wTop"><div id="wStats"></div><button id="wPause">일시정지</button><button id="wSound">소리 켜기</button><button id="wSelect">작전 선택</button><button id="wOut">지도 복귀</button></div>
+<div id="wReport"></div><div id="wMarks"></div>
+<div id="wBottom"><div id="wTip"></div><div id="wPad"></div></div></div>
+<div id="wMenu"><div id="wPanel"><small class="acid">JINHAE　 /　 FICTIONAL ARCADE</small><h2 id="wTitle"></h2><p id="wDesc"></p>
+<div id="wCards"><button id="wM0"><small>01　 /　 CROWD</small><strong>계엄령 모드</strong>벚꽃 연장 시위대가 출발했습니다. 비무장 부대를 옮겨 행진로를 열고 시민을 지키세요.</button><button id="wM1"><small>02　 /　 DEFENSE</small><strong>방어 모드</strong>적 전차가 도로로 진입합니다. 아파트에 부대를 숨기고 세 차례의 공세를 막으세요.</button><button id="wM2"><small>03　 /　 ASSAULT</small><strong>공격 모드</strong>진해대로 고가도로에서 전차를 직접 몰고 아군을 지휘해 적 지휘 전차를 격파하세요.</button></div>
+<button id="wAgain" hidden>같은 작전 재시도</button> <button id="wExit">지도 복귀</button></div></div></div>
+<style>#battle #wCards small{color:#94c7af}#battle #wCards button:hover small{color:#30461d}#battle #wPanel>small{color:#d6fa72}#wPanel button{cursor:pointer}@media(max-width:600px){#battle #wMarks button{padding:5px;font-size:10px}#wStats{width:100%}#wPad{gap:2px}}</style><div id="find"><input id="queryTown" placeholder="상호 · 학교 · 주소 검색" aria-label="아파트와 상점 검색" autocomplete="off"><div id="nearbyButtons"><button id="quick0">다이소</button><button id="quick1">학교</button><button id="quick2">학원가</button><button id="quick3">식당</button></div><button id="warOpen"><b>OPS</b> 전쟁 모드 <span>▶</span></button><button id="airOpen"><b>JH24</b> 가상 뉴스 보기 <span>▶</span></button><button id="bellTour">진해구청 · 제야의 종</button><div id="matches" hidden></div></div>
 <nav id="trips"><button id="motor">운전하기</button><button id="play">직접 걷기</button><select id="rides" aria-label="탑승 투어"><option value="">탑승 투어</option><option value="mono">모노레일</option><option value="navy">해군 함정</option><option value="bus">시내버스</option></select><button id="angle" hidden>전방</button><button id="leave" hidden>하차</button><button id="sound" aria-pressed="false">소리 켜기</button><button id="fire" title="밤하늘 불꽃놀이">불꽃놀이</button></nav>
 
 <div id="load">진해구 지형을 그리는 중…</div><div id="pins"></div>
@@ -4068,7 +4099,250 @@ $('airCat').textContent=live?(bell.textContent.includes('미리보기')?'미리�
 $('airGo').textContent=index===2&&!live?'타종 미리보기 ↗':'현장 둘러보기 ↗'}
 }})()
 
-function draw(){
+const operation=(()=>{
+const ui=$('battle'),menu=$('wMenu'),play=$('wPlay'),marks=$('wMarks'),pad=$('wPad')
+const layer=new T.Group();scene.add(layer);layer.visible=false
+const units=inst(new T.BoxGeometry(),3500,new T.MeshLambertMaterial(),layer)
+units.frustumCulled=false
+const colors=new Map(),keys=new Set(),sat=T.MathUtils.clamp,vec=(x,y,z)=>new V(x,y,z)
+const pos=(s,r=0)=>[11070.446-.997298*s-.073466*r,3781.122+.073466*s-.997298*r]
+function street(s,r=0){let [x,z]=pos(s,r);return vec(x,roadLevel(x,z)+.23,z)}
+function over(s,r=0){let z=4440-s;return vec(deckX(z)+r,deckY(z)+.25,z)}
+let active=false,saved,mode=-1,paused=false,last=0,t=0,report=0,targets=[],shots=[],slots=[],remaining=0,score=0,hp=0,bank=0,player,squad=[],order=0,gate=0,arrival=0,pass=0,priority=0
+const hiddenMeshes=[cars,cabins,roofs,people,faces,actors,rounded,head,tail]
+function box(p,w,h,d,c,yaw=0,pitch=0){
+let i=units.count++;if(!colors.has(c))colors.set(c,new T.Color(c))
+dummy.position.copy(p);dummy.rotation.set(pitch,yaw,0,'YXZ');dummy.scale.set(w,h,d);dummy.updateMatrix()
+units.setMatrixAt(i,dummy.matrix);units.setColorAt(i,colors.get(c))}
+function part(p,a){let u=Math.sin(a),v=Math.cos(a);return (x,y,z,w,h,d,c,b=0)=>box(vec(p.x+v*x+u*z,p.y+y,p.z-u*x+v*z),w,h,d,c,a+b)}
+function soldier(p,a,c,walk=0,civil=false){
+let f=part(p,a)
+for(let s of [-1,1]){
+f(s*.22,.47,s*walk,.33,.94,.4,0x26323b);f(s*.57,1.53,.08,.24,.88,.35,c)}
+f(0,1.45,0,.93,1.05,.66,c);f(0,2.23,0,.65,.63,.63,0xe1ad82)
+f(0,2.57,0,.78,.32,.82,civil?0x392b28:0x435337)
+if(!civil){f(0,1.5,-.38,.71,.83,.33,0x363c24);f(0,1.54,.35,.85,.18,.1,0xe6f972)}}
+function tank(a,red=false,boss=false){
+let p=a.p,b=part(p,a.yaw),c=red?0x975241:a===player?0x7d8d52:0x427269,dark=0x262d2d,k=red?0xff5c31:0xb5f451
+for(let i of [-1,1]){
+b(i*2.04,.94,0,1.05,1.85,7.5,dark);b(i*2,1.95,0,1.25,.35,7.75,c)
+for(let j=-3;j<=3;j++){b(i*2.59,.95,j*1.01,.13,.75,.79,0x606555);b(i*2.66,.95,j*1.01,.06,.32,.32,dark)}
+b(i*1.55,2,3.77,.61,.34,.15,0xffdf9a)
+b(i*1.6,2,-3.76,.6,.3,.16,0xea4c2a)}
+b(0,1.53,0,3.63,1.57,7.6,c);b(0,2.29,-2.71,2.3,.1,1.66,dark)
+for(let i=-3;i<=3;i++)b(i*.31,2.39,-2.71,.12,.09,1.56,0x555d46)
+let tur=part(p,a.aim)
+tur(0,2.9,0,3.67,1.54,3.7,c);tur(0,3.74,-.48,2.92,.28,2.45,c)
+tur(.72,4.06,-.76,1.2,.4,1.15,dark);tur(-1.26,4.85,-1.34,.09,2.55,.09,dark)
+tur(0,3.04,1.92,1.43,1.03,1.3,dark);tur(0,3.1,4.41,.49,.48,5.14,0x343d32);tur(0,3.1,6.76,.68,.65,.8,dark)
+for(let s of [-1,1])tur(s*1.88,3.05,0,.13,.45,2.13,k)
+if(boss){tur(0,4.35,0,2.3,.42,1.63,0xffbe47);tur(0,4.86,0,1.5,.55,1.2,dark)}
+let frac=Math.max(0,a.hp/a.max),hpBar=part(p,mode===1?.073:0)
+hpBar(0,6,0,5.6,.59,.58,dark);hpBar(2.75*(frac-1),6.06,0,5.5*frac,.63,.63,k)}
+function boom(){
+if(!soundOn||!ac)return
+let n=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter(),at=ac.currentTime
+n.buffer=noise;f.type='lowpass';f.frequency.setValueAtTime(740,at);f.frequency.exponentialRampToValueAtTime(95,at+.34)
+g.gain.setValueAtTime(.94,at);g.gain.exponentialRampToValueAtTime(.001,at+.54)
+n.connect(f).connect(g).connect(mainAudio);n.start(at);n.stop(at+.56)}
+function shoot(src,dst,hit=true){
+let a=src.p.clone().add(vec(0,src.roof?0:3.1,0)),b=dst.p.clone().add(vec(0,2,0))
+let yaw=Math.atan2(b.x-a.x,b.z-a.z);src.aim=yaw
+if(!src.roof)a.add(vec(Math.sin(yaw)*7,0,Math.cos(yaw)*7))
+if(hit)dst.hp--
+shots.push({a,b,t,hit,dead:dst.hp<=0});boom()}
+function effectsWar(){
+shots=shots.filter(s=>t-s.t<1.5)
+for(let s of shots){
+let d=t-s.t,q=s.a.clone().lerp(s.b,Math.min(1,d*6))
+if(d<.17){box(q,1.35,1.35,1.35,0xffd55e);box(s.a,2.6,2.1,2.6,0xff8d25)}
+else for(let j=0;j<7;j++){
+let r=(s.dead?4.1:1.4)*(1.51-d),v=vec(Math.cos(j*4)*d*4,d*(3+j),Math.sin(j*4)*d*4)
+box(q.clone().add(v),r,r*.87,r,d<.39?(j%2?0xffc548:0xf55119):j%2?0x4d5350:0x737974,j+d)}}}
+function say(msg){$('wReport').textContent=msg;report=t+3.3}
+function choose(title='진해 전쟁 모드',desc='진해 지도에서 펼쳐지는 가상 게임입니다. 전투 중에는 일반 차량과 보행자가 사라집니다.'){
+keys.clear();menu.hidden=false;play.hidden=true;layer.visible=false
+$('wTitle').textContent=title;$('wDesc').textContent=desc;$('wAgain').hidden=mode<0}
+function open(){
+if(active||game||driver)return
+closeSearch();endRide();flight=null
+saved={target:ctl.target.clone(),eye:cam.position.clone(),fov:cam.fov,hour,season,urban:urban.visible,meshes:hiddenMeshes.map(m=>m.visible)}
+if(!urban.visible)$('buildings').click()
+if(hour!==0)lighting(0)
+if(season!==1)landscape(1)
+ctl.enabled=false;active=true;mode=-1;ui.hidden=false;document.body.classList.add('warMode')
+hiddenMeshes.forEach(m=>m.visible=false);choose()}
+function exit(){
+active=false;ui.hidden=true;layer.visible=false;keys.clear();document.body.classList.remove('warMode')
+cam.fov=saved.fov;cam.position.copy(saved.eye);ctl.target.copy(saved.target);ctl.enabled=true
+if(urban.visible!==saved.urban)$('buildings').click()
+if(hour!==saved.hour)lighting(saved.hour)
+if(season!==saved.season)landscape(saved.season)
+hiddenMeshes.forEach((m,i)=>m.visible=saved.meshes[i]);ctl.update()}
+function control(label,fn,hold){
+let b=document.createElement('button');b.textContent=label;pad.append(b)
+if(hold){b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.add(hold)};b.onlostpointercapture=b.onpointerup=b.onpointercancel=()=>keys.delete(hold)}
+else b.onclick=fn
+return b}
+function mark(p,id,fn){
+let btn=document.createElement('button');btn.id='post'+id;btn.onclick=fn;marks.append(btn)
+slots.push({btn,p,id,delay:0,roof:true})}
+function deploy(i){
+if(paused)return
+if(!mode){gate=i;say('안내 부대 이동  ·  '+(i+1)+'번 구간');return}
+let s=slots[i]
+if(s.on){s.on=false;bank++;say('부대 철수 완료')}
+else if(bank){bank--;s.on=true;s.delay=.35;say('부대 은폐 완료  ·  적 전차 접근 시 자동 대응')}
+else say('부대를 옮기려면 배치된 건물을 먼저 누르세요')}
+function unit(s,r,h,dir=0){return {s,r,p:over(s,r),hp:h,max:h,aim:dir,yaw:dir,delay:0}}
+function start(i){
+mode=i;paused=false;last=performance.now();t=score=pass=priority=0;keys.clear();shots=[];targets=[];slots=[];marks.replaceChildren();pad.replaceChildren()
+menu.hidden=true;play.hidden=false;layer.visible=true;cam.fov=47;$('wPause').textContent='일시정지'
+if(i===0){
+hp=3;gate=0;arrival=8
+for(let j=0;j<3;j++)mark(street(70+j*50,-15).add(vec(0,8,0)),j,()=>deploy(j))
+$('wTip').textContent='노란 호출 지점을 클릭하거나 1·2·3으로 안내 부대 이동  ·  8개 행진 대열 보호'
+say('벚꽃을 365일 피워라!  ·  행진 시작')}
+if(i===1){
+hp=4;bank=3;remaining=15;arrival=5
+let apt=aptBoxes.map(([x,z,y])=>({p:vec(x,y+2,z),s:(11070.446-x)*.997298+(z-3781.122)*.073466,r:(11070.446-x)*.073466-(z-3781.122)*.997298})).filter(a=>a.s>5&&a.s<255&&Math.abs(a.r)<100)
+for(let j of [32,124,217])for(let sign of [-1,1]){
+let a=apt.filter(q=>q.r*sign>0&&!q.used).sort((a,b)=>Math.abs(a.s-j)-Math.abs(b.s-j)+(Math.abs(a.r)-Math.abs(b.r))*.48)[0]
+if(a){a.used=true;let n=slots.length;mark(a.p,n,()=>deploy(n));slots[n].s=a.s}}
+$('wTip').textContent='아파트 선택으로 부대 은폐 · 다시 누르면 철수  /  전차 15대 중 4대가 통과하면 패배'
+say('아파트 옥상 표시를 눌러 부대 3개를 배치하세요')}
+if(i===2){
+player=unit(15,0,12,Math.PI);squad=[unit(4,-6,6,Math.PI),unit(4,6,6,Math.PI)]
+targets=[80,158,230,300,370,440,515].map((s,j)=>unit(s,j===6?0:j%2?4:-4,j===6?9:3))
+targets.at(-1).boss=true;order=0
+$('wTip').textContent='WASD 이동 · 스페이스 발사 · 가까운 적 자동 조준 · Q 집결 / E 전진'
+for(let [label,key] of [['◀','KeyA'],['▲','KeyW'],['▼','KeyS'],['▶','KeyD'],['발사','Space']])control(label,null,key)
+control('집결',()=>command(0));control('전진',()=>command(1))
+say('고가도로 끝의 금색 지휘 전차를 격파하세요')}
+syncSound()}
+function command(i){order=i;say(i?'아군 전진 명령':'아군 집결 명령')}
+function finish(win,msg){choose(win?'작전 성공':'작전 실패',msg+'  ·  '+Math.floor(t)+'초 경과')}
+function march(){
+let s=70+priority*50
+if(t>=arrival){
+if(gate!==priority){hp--;say('통로 혼잡!  ·  시민 안전도 감소')}else{score++;say(['행진 대열이 안전하게 통과했습니다','벚꽃 잎사귀도 주 4일제를 요구합니다','붕어빵에 붕어를 넣으라는 추가 요구가 들어왔습니다','긴급 속보  ·  벚나무 측은 묵묵부답입니다'][pass%4])}
+pass++
+if(!hp)return finish(false,'안내가 늦어 행진이 중단됐습니다')
+if(pass===8)return finish(true,'시민 보호 완료  ·  '+score+'개 대열 안전 통과')
+priority=(priority+1+Math.floor(Math.random()*2))%3;arrival=t+5.5}
+for(let j=0;j<3;j++){
+let a=70+j*50
+if(j===gate)for(let k=0;k<6;k++)soldier(street(a-6+k*2.4,5.6),0,0x596542)
+for(let k=0;k<4;k++)box(street(a-5+k*3,7.2).add(vec(0,.6,0)),2.8,1.2,1,j===gate?0xbbec71:0xf39b33)
+let progress=j===priority?1-(arrival-t)/8:.03
+for(let k=0;k<34;k++){
+let p=street(a+progress*21-16-Math.floor(k/5)*2.4,(k%5-2)*1.56)
+soldier(p,-1.497,[0xf4bc59,0xd76152,0x3b818e,0x535474,0xfdf2cd][(k+j)%5],Math.sin(t*6+k)*.24,true)
+if(k%11===0){box(p.clone().add(vec(0,3,0)),.12,2.6,.12,0x694a36);box(p.clone().add(vec(0,4.4,0)),3.6,1.6,.15,k%2?0xff9cb0:0xfbefb2)}}}
+return '계엄령  /  시민 안전 '+hp+'　 행진 '+pass+' / 8　 '+(priority+1)+'번 호출 '+Math.ceil(arrival-t)+'초'}
+function defend(dt){
+if(remaining&&t>=arrival){
+let wave=Math.floor((15-remaining)/5)
+targets.push({s:0,p:street(0),hp:3+wave,max:3+wave,yaw:-1.497,aim:-1.497})
+remaining--;arrival=t+(remaining%5===0?6:2.6)}
+for(let a of targets){
+a.s+=dt*12;a.p=street(a.s);tank(a,true);box(a.p.clone().add(vec(0,8,0)),2.5,.74,2.5,0xff5125,Math.PI/4)
+if(a.s>=260){hp--;a.escaped=true}}
+for(let a of slots)if(a.on){
+a.delay-=dt
+let enemy=targets.find(b=>!b.escaped&&b.hp>0&&Math.abs(b.s-a.s)<48)
+if(enemy&&a.delay<=0){shoot(a,enemy);a.delay=1.33;if(!enemy.hp){score++;if(score===5||score===10)say(score===5?'1차 공세 저지  ·  상대가 후진 기어를 찾고 있습니다':'최종 공세  ·  중장갑 전차 진입')}}
+if(a.delay>1)soldier(a.p,0,0x536448)}
+targets=targets.filter(a=>!a.escaped&&a.hp>0)
+if(hp<=0)return finish(false,'방어선 돌파  ·  전차 '+score+'대 격파')
+if(!remaining&&!targets.length)return finish(true,'세 차례 공세 방어  ·  전차 '+score+'대 격파')
+return '방어  /  내구도 '+hp+'　 대기 부대 '+bank+'　 공세 '+Math.min(3,1+Math.floor(Math.max(0,14-remaining)/5))+' / 3　 격파 '+score}
+function assault(dt){
+let allies=[player,...squad].filter(a=>a.hp>0)
+let dx=Number(keys.has('KeyD'))-Number(keys.has('KeyA')),dz=Number(keys.has('KeyW'))-Number(keys.has('KeyS'))
+let first=targets[0]
+player.s=sat(player.s+dt*dz*27,10,Math.max(10,first.s-12));player.r=sat(player.r+dt*dx*10,-4,4)
+for(let a of allies){
+if(a!==player)a.s+=sat(Math.min(first.s-12,player.s+(order?38:-11))-a.s,-dt*23,dt*25)
+a.p=over(a.s,a.r);a.yaw=Math.atan2(deckX(a.p.z-3)-deckX(a.p.z+3),-6)
+a.delay-=dt
+if(first.s-a.s<=(a===player?104:65)){
+a.aim=Math.atan2(first.p.x-a.p.x,first.p.z-a.p.z)
+if(a.delay<=0&&(a!==player||keys.has('Space'))&&first.hp>0){shoot(a,first);a.delay=a===player?.79:2.45}}
+else a.aim=a.yaw
+tank(a)}
+for(let a of targets){
+if(a.hp<=0)continue
+let victim=allies.reduce((b,c)=>b.s>c.s?b:c)
+if(a.s-victim.s<89){
+a.aim=Math.atan2(victim.p.x-a.p.x,victim.p.z-a.p.z)
+a.delay-=dt
+if(a.delay<=0&&!a.lock){
+a.lock={victim,r:victim.r,at:t+1.25}
+if(victim===player)say('적 조준 중  ·  좌우로 피하세요')}
+if(a.lock){
+let aim=a.lock,b=aim.victim
+if(b.hp>0){
+let q=over(b.s,aim.r)
+for(let i of [-1,1])box(q.clone().add(vec(i*2.9,.24,0)),.34,.28,9,0xff4825)
+if(t>=aim.at){
+let hit=Math.abs(b.r-aim.r)<2.8
+shoot(a,hit?b:{p:q,hp:1},hit)
+if(!hit&&b===player)say('회피 성공')}}
+if(t>=aim.at||b.hp<=0){a.lock=null;a.delay=a.boss?.68:1.48}}}
+tank(a,true,a.boss)}
+targets=targets.filter(a=>a.hp>0)
+if(player.hp<=0)return finish(false,'전차 기동 불능  ·  '+(7-targets.length)+'대 격파')
+if(!targets.length)return finish(true,'지휘 전차 격파  ·  진해대로 통과')
+return '공격  /  장갑 '+player.hp+'　 아군 '+(allies.length-1)+' · '+(order?'전진':'집결')+'　 적 '+targets.length+'　 '+(targets[0].s-player.s>104?'사거리 밖':player.delay>0?'재장전':'발사 가능')}
+function view(){
+let aspect=cam.aspect
+if(mode===2){
+let p=player.p;cam.position.copy(over(player.s-28,player.r*.56)).add(vec(0,17,0));cam.lookAt(over(player.s+15,player.r*.4).add(vec(0,2,0)))}
+else{
+let p=street(mode?130:114),k=Math.max(1,(mode?1.46:1.77)/aspect)
+cam.position.copy(p).add(vec(0,(mode?222:110)*k,(mode?25:9)*k));cam.lookAt(p)}
+cam.near=.42;cam.updateProjectionMatrix();cam.updateMatrixWorld()
+for(let a of slots){
+let v=a.p.clone().project(cam),btn=a.btn
+btn.style.left=(1+v.x)*innerWidth/2+'px';btn.style.top=(1-v.y)*innerHeight/2+'px'
+btn.classList.toggle('active',!!(mode?a.on:gate===a.id))
+let label=mode?(a.on?'은폐 중':'＋ 배치')+' '+(a.id+1):((a.id===priority?'⚠ ':'')+(a.id+1)+'번 '+(gate===a.id?'안내 중':'이동'))
+if(btn.textContent!==label)btn.textContent=label}}
+function toggle(){paused=!paused;$('wPause').textContent=paused?'계속':'일시정지';keys.clear()}
+function syncSound(){$('wSound').textContent=soundOn?'소리 끄기':'소리 켜기'}
+$('warOpen').onclick=open;$('wExit').onclick=$('wOut').onclick=exit;$('wSelect').onclick=()=>choose()
+$('wSound').onclick=()=>{$('sound').click();syncSound()};$('wPause').onclick=toggle
+$('wAgain').onclick=()=>start(mode)
+for(let j=0;j<3;j++)$('wM'+j).onclick=()=>start(j)
+window.addEventListener('keydown',e=>{
+if(!active)return
+let c=e.code
+if(c==='Escape'){if(!menu.hidden)exit();else choose();return}
+if(!menu.hidden)return
+if(c==='KeyP'&&!e.repeat)toggle()
+if(paused)return
+if(c==='Space'||c.startsWith('Arrow'))e.preventDefault()
+if(mode===2){keys.add(c);if(c==='KeyQ'||c==='KeyE')command(+(c==='KeyE'))}
+else if(!e.repeat&&/^Digit[1-6]$/.test(c)&&slots[+c[5]-1])deploy(+c[5]-1)})
+window.addEventListener('keyup',e=>keys.delete(e.code))
+window.addEventListener('blur',()=>keys.clear())
+if(location.hash==='#verify')window.warCheck=(n=0)=>{for(let j=0;j<n&&menu.hidden;j++)step(.1);return [mode,slots.length,score,hp,player?.s,targets.length,$('wTitle').textContent,priority,pass]}
+function step(dt){
+t+=dt;units.count=0
+let text=mode===0?march():mode===1?defend(dt):assault(dt)
+if(text&&text!==$('wStats').textContent)$('wStats').textContent=text
+effectsWar();publish(units);$('wReport').hidden=t>report}
+if(new URLSearchParams(location.search).get('war')==='1')open()
+return ()=>{
+if(!active)return false
+let now=performance.now(),dt=Math.min(.12,(now-last)/1000);last=now
+if(menu.hidden){if(!paused)step(dt);view()}
+updateView();treeLOD();townTick();renderer.render(scene,cam);$('load').hidden=true
+return true}
+})()
+
+function draw(){if(operation()){requestAnimationFrame(draw);return}
 let now=performance.now()/1000;positionTrain(now);sail(now);drive(now);train.visible=!(ride?.front&&ride.type==='mono');tourBus.visible=ride?.type==='bus'
 if(tourBus.visible){let b=ride.obj;tourBus.position.set(b.x,b.y,b.z);tourBus.rotation.set(-Math.atan2(height(b.x+b.u*7,b.z+b.v*7)-height(b.x-b.u*7,b.z-b.v*7),14),Math.atan2(b.u,b.v),0,'YXZ')}
 if(driver)driverView(now);else if(game)playTick(now);else if(ride)followRide(now);else{
