@@ -91,7 +91,36 @@ body[data-light="2"] #weather [data-time][aria-pressed=true]{background:#ffda97;
 @media(max-width:970px){#find{top:158px;left:12px;width:196px}}
 @media(max-width:590px){#find{top:173px;width:173px}#find input{font-size:12px;padding:9px}#streetName{right:6px;top:115px;width:105px;font-size:11px}}
 </style>
-<style>#nearbyButtons{display:flex;gap:3px;padding:0 7px 8px}#nearbyButtons button{flex:1;padding:6px 1px;font-size:12px;background:#e7f1ec;border-radius:7px}#nearbyButtons button:hover{background:#175256;color:white}@media(max-width:590px){#nearbyButtons button{font-size:10px}}</style><style>#bellTour{display:block;margin:0 7px 7px;width:calc(100% - 14px);padding:7px;border-radius:7px;color:#ffe2a8;background:#18334a;font-size:12px}#bellStatus{position:fixed;top:82px;left:50%;transform:translateX(-50%);z-index:8;background:#112239ef;color:#ffdf9f;box-shadow:0 5px 24px #07172b45;border:1px solid #ffdc913d;border-radius:13px;padding:9px 20px;font-size:12px;line-height:1.6;white-space:nowrap}#bellStatus strong{display:block;color:white;font-size:19px}#bellStatus[hidden]{display:none}@media(max-width:970px){#bellStatus{top:155px;left:auto;right:8px;transform:none;padding:6px;font-size:10px}#bellStatus strong{font-size:13px}}@media(max-width:590px){#bellStatus{top:176px;max-width:46vw;white-space:normal}}</style><button id="bellStatus" hidden></button><div id="find"><input id="queryTown" placeholder="상호 · 학교 · 주소 검색" aria-label="아파트와 상점 검색" autocomplete="off"><div id="nearbyButtons"><button id="quick0">다이소</button><button id="quick1">학교</button><button id="quick2">학원가</button><button id="quick3">식당</button></div><button id="bellTour">진해구청 · 제야의 종</button><div id="matches" hidden></div></div>
+<style>#nearbyButtons{display:flex;gap:3px;padding:0 7px 8px}#nearbyButtons button{flex:1;padding:6px 1px;font-size:12px;background:#e7f1ec;border-radius:7px}#nearbyButtons button:hover{background:#175256;color:white}@media(max-width:590px){#nearbyButtons button{font-size:10px}}</style><style>#bellTour{display:block;margin:0 7px 7px;width:calc(100% - 14px);padding:7px;border-radius:7px;color:#ffe2a8;background:#18334a;font-size:12px}#bellStatus{position:fixed;top:82px;left:50%;transform:translateX(-50%);z-index:8;background:#112239ef;color:#ffdf9f;box-shadow:0 5px 24px #07172b45;border:1px solid #ffdc913d;border-radius:13px;padding:9px 20px;font-size:12px;line-height:1.6;white-space:nowrap}#bellStatus strong{display:block;color:white;font-size:19px}#bellStatus[hidden]{display:none}@media(max-width:970px){#bellStatus{top:155px;left:auto;right:8px;transform:none;padding:6px;font-size:10px}#bellStatus strong{font-size:13px}}@media(max-width:590px){#bellStatus{top:176px;max-width:46vw;white-space:normal}}</style><button id="bellStatus" hidden></button><style>
+#airOpen{margin:0 7px 7px;width:calc(100% - 14px);background:#154cb1;color:white;border-radius:7px;padding:8px;font-size:12px;display:flex;justify-content:space-between;align-items:center}
+#airOpen:hover{background:#10377d}#airOpen b{font:italic 900 15px Arial;color:#98eeff}
+.onAir :is(#find,#dock,#trips,#pins,#bellStatus,header,aside,details,#streetName){display:none!important}
+#air[hidden]{display:none}#air{position:fixed;inset:0;pointer-events:none;z-index:10;color:white;--edge:clamp(14px,4vw,90px);background:linear-gradient(#00132b73,transparent 21%,transparent 65%,#00132675);font-family:"Malgun Gothic",sans-serif;letter-spacing:-.4px}
+#air button,#air select{pointer-events:auto;font-size:13px;padding:9px 12px;border-radius:6px}#air button:hover,#air select:hover{background:#2061aa}#air option{color:#142d52;background:white}
+#airTop,#airCtrl,#airMark,#airBar,#airLine,#airInfo{display:flex;align-items:center}
+#airTop{position:absolute;left:var(--edge);right:var(--edge);top:4%;justify-content:space-between}
+#airMark{background:#082854ea;font-size:14px;gap:13px;font-weight:bold;padding-right:15px}
+#airMark b,#airName{font:italic 1000 24px Arial;letter-spacing:-1px;background:linear-gradient(120deg,#1643ac,#007ec8);padding:9px 16px;border-left:4px solid #4bf1ec}
+#airCtrl{background:#081e3be8;gap:2px;border-radius:9px;padding:4px}
+#airTime{font:600 14px Consolas,monospace;padding:0 12px;color:#aeedff}
+#airBar{position:absolute;bottom:5%;left:var(--edge);right:var(--edge);flex-direction:column;align-items:stretch;filter:drop-shadow(0 5px 12px #001a3644)}
+#airInfo{align-self:flex-start;font-size:14px;font-weight:bold;background:#102f5e}
+#airInfo span{padding:8px 16px}#airPlace{background:#0753bd}#airCat{background:#d64040}#airNo{font:600 13px Consolas;color:#9de9ff}
+#airLine{background:linear-gradient(105deg,#fff 58%,#e4f3ff);padding:14px 24px;gap:24px;color:#0b2347;justify-content:space-between}
+#airTitle{font-size:clamp(19px,2.3vw,39px);line-height:1.25;letter-spacing:-.055em;word-break:keep-all;font-weight:900}
+#air #airGo{flex-shrink:0;background:#0b47a0;color:white;padding:11px 18px}#air #airGo:hover{background:#1570cb}
+#airText{background:#08284cf5;padding:12px 24px;font-size:clamp(14px,1.25vw,22px);line-height:1.48;word-break:keep-all;border-bottom:3px solid #104880}
+#airMeter{height:3px;background:#64eee8;transform-origin:left;margin-top:-3px}
+@media(max-width:840px){#airTop{flex-wrap:wrap;gap:6px;top:12px}#airCtrl{padding:2px}#airTime{display:none}#airMark b{font-size:18px}#air button,#air select{padding:8px;font-size:12px}#airText,#airLine{padding:10px 12px}#airLine{gap:8px}#airInfo span{padding:6px 10px;font-size:12px}#air #airGo{padding:9px}#airBar{bottom:28px}}
+@media(max-height:500px){#airBar{bottom:18px}#airText,#airLine{padding:5px 10px;font-size:12px}#airTitle{font-size:17px}#airInfo span{padding:4px 8px}#airTop{top:6px}}
+</style>
+<section id="air" hidden aria-label="진해 디오라마 가상 뉴스">
+<div id="airTop"><div id="airMark"><b>JH24</b>진해 디오라마 · 가상 뉴스</div>
+<div id="airCtrl"><span id="airTime"></span><select id="airList" aria-label="뉴스 선택"></select><button id="airBack" aria-label="이전 기사">◀</button><button id="airPause">자동 넘김 끄기</button><button id="airNext" aria-label="다음 기사">▶</button><button id="airAudio">소리 켜기</button><button id="airExit" aria-label="뉴스 닫기">✕</button></div></div>
+<div id="airBar"><div id="airInfo"><span id="airCat"></span><span id="airPlace"></span><span id="airNo"></span></div>
+<div id="airLine"><strong id="airTitle"></strong><button id="airGo">현장 둘러보기 ↗</button></div>
+<div id="airText"></div><div id="airMeter"></div></div></section>
+<style>@media(max-width:530px){#airCtrl{max-width:100%;flex-wrap:wrap;justify-content:space-between}#airCtrl :is(button,select){font-size:11px;padding:8px 5px}#airList{max-width:85px}#airTitle{font-size:17px}#airText{font-size:13px}}</style><div id="find"><input id="queryTown" placeholder="상호 · 학교 · 주소 검색" aria-label="아파트와 상점 검색" autocomplete="off"><div id="nearbyButtons"><button id="quick0">다이소</button><button id="quick1">학교</button><button id="quick2">학원가</button><button id="quick3">식당</button></div><button id="airOpen"><b>JH24</b> 가상 뉴스 보기 <span>▶</span></button><button id="bellTour">진해구청 · 제야의 종</button><div id="matches" hidden></div></div>
 <nav id="trips"><button id="motor">운전하기</button><button id="play">직접 걷기</button><select id="rides" aria-label="탑승 투어"><option value="">탑승 투어</option><option value="mono">모노레일</option><option value="navy">해군 함정</option><option value="bus">시내버스</option></select><button id="angle" hidden>전방</button><button id="leave" hidden>하차</button><button id="sound" aria-pressed="false">소리 켜기</button><button id="fire" title="밤하늘 불꽃놀이">불꽃놀이</button></nav>
 
 <div id="load">진해구 지형을 그리는 중…</div><div id="pins"></div>
@@ -3966,6 +3995,79 @@ let r=roadBeside(driver.x,driver.z),title=driver.upper?'진해대로 고가도�
 $('streetName').hidden=!title;$('streetName').textContent=title||''}}
 
 
+const broadcast=(()=>{
+const stories=[
+['여좌천','축제','벚꽃 아래 길어진 줄… 여좌천 장터의 봄','꽃잎이 날리는 산책로에 노점이 들어섰습니다. 손님들은 차례를 기다리며 간식을 고릅니다.','봉투를 받아 든 손님이 자리를 비우면 뒷사람들이 한 칸씩 앞으로 걸어옵니다.',12,0,0],
+['경화역','여행','철길 따라 이어진 분홍빛 터널','경화역에서 눈길을 끄는 건 선로 양쪽으로 가지를 뻗은 벚나무입니다.','철길을 따라 카메라를 낮추면 나무 사이로 기차가 모습을 드러냅니다.',13,0,0],
+['진해구청','새해 특집','진해구청 앞 광장에서 만나는 제야의 종','가상 타종식은 한국 시간으로 12월 31일 밤 11시 59분에 시작됩니다.','자정부터 4초마다 종을 울립니다. 미리보기를 누르면 지금 바로 카운트다운이 시작됩니다.',2,3,2],
+['자은동','상권','빨간 쇼핑백 들고 집으로… 자은동 가게 앞 풍경','유리창 너머로 색색의 생활용품이 보입니다. 매장 앞 진열대에도 상품이 가득합니다.','문을 나선 손님들이 빨간 쇼핑백을 들고 양쪽으로 흩어집니다.',-1,1,0],
+['석동초등학교','우리 동네','운동장 한가운데서 시작된 축구 한 판','두 골대 사이로 아이들이 뛰어다닙니다. 공은 운동장 가운데를 가로질러 튀어 오릅니다.','운동장 옆으로는 체육관이, 그 뒤로는 교실 창문이 길게 늘어서 있습니다.',-2,2,0],
+['진해대로','교통','위로는 진해대로, 아래로는 천자로','고가도로를 따라 달리는 차들 아래로 또 하나의 길이 지나갑니다.','현장 둘러보기를 누르고 카메라를 옆으로 돌리면 두 도로의 높이 차가 드러납니다.',16,1,0],
+['진해루','야경','진해루 앞바다 수놓은 오색 불꽃','해안 너머에서 불꽃이 솟아오릅니다. 첫 불꽃이 사라지기 전에 옆에서 또 한 발이 터집니다.','소리를 켜고 바다 쪽으로 가까이 다가가면 불꽃이 터지는 소리도 들립니다.',14,0,2]]
+let saved=null,index=0,auto=true,elapsed=0,stamp=0,segment=-1,clock=-1,wasLive=false
+const list=$('airList'),panel=$('air'),bell=$('bellStatus')
+stories.forEach((s,i)=>list.add(new Option(s[0],i)))
+function sync(){
+$('airPause').textContent=auto?'자동 넘김 끄기':'자동 넘김 켜기'
+$('airAudio').textContent=soundOn?'소리 끄기':'소리 켜기'}
+function show(i){
+index=(i+stories.length)%stories.length
+let [place,cat,title,text,more,id,s,h]=stories[index]
+elapsed=0;stamp=performance.now();segment=-1
+list.value=index;$('airPlace').textContent=place;$('airCat').textContent=cat
+$('airNo').textContent='0'+(index+1)+' / 0'+stories.length
+$('airTitle').textContent=title;$('airText').textContent=text
+if(season!==s&&id!==12)landscape(s)
+if(hour!==h&&id!==14)lighting(h)
+if(id<0)locate(featured[-id-1]);else visit(id)
+if(id===2&&!bell.hidden)fly(new V(sites[2].x-26,sites[2].y+4.9,sites[2].z+21),new V(-24,3.5,6).multiplyScalar(Math.max(1,1.19/cam.aspect)))
+$('airGo').textContent=id===2&&bell.hidden?'타종 미리보기 ↗':'현장 둘러보기 ↗'
+sync()}
+function open(){
+if(saved||game||driver)return
+closeSearch();endRide()
+saved={s:season,h:hour,target:ctl.target.clone(),eye:cam.position.clone(),text:cityInput.value,place:$('place').value,chosen,pins:$('pins').hidden,urban:urban.visible}
+wasLive=!bell.hidden;auto=true;panel.hidden=false;document.body.classList.add('onAir')
+show(!bell.hidden?2:0);$('airExit').focus()}
+function exit(keep=false){
+if(!saved)return
+let old=saved;saved=null;panel.hidden=true;document.body.classList.remove('onAir')
+if(!keep){
+if(season!==old.s)landscape(old.s)
+if(hour!==old.h)lighting(old.h)
+if(urban.visible!==old.urban)$('buildings').click()
+if($('pins').hidden!==old.pins)$('tags').click()
+chosen=old.chosen;cityInput.value=old.text;$('place').value=old.place
+if(chosen){localPin.textContent=chosen.type+' · '+chosen.name+'  ×';localPin.title=chosen.address||chosen.name}
+fly(old.target,old.eye.sub(old.target))}
+$('airOpen').focus()}
+$('airOpen').onclick=open;$('airExit').onclick=()=>exit()
+$('airNext').onclick=()=>show(index+1);$('airBack').onclick=()=>show(index-1)
+$('airPause').onclick=()=>{auto=!auto;stamp=performance.now();sync()}
+$('airAudio').onclick=()=>{$('sound').click();sync()}
+list.onchange=()=>show(+list.value)
+$('airGo').onclick=()=>{if(index===2&&bell.hidden){exit();$('bellTour').click();open()}else exit(true)}
+window.addEventListener('keydown',e=>{if(saved&&e.key==='Escape')exit()})
+return ()=>{
+if(!saved)return
+let now=performance.now(),sec=Math.floor(Date.now()/1000)
+if(!wasLive&&!bell.hidden&&auto)show(2)
+wasLive=!bell.hidden
+if(auto&&!(wasLive&&index===2))elapsed+=Math.min(1000,now-stamp)
+stamp=now
+if(elapsed>=18000)show(index+1)
+if(sec!==clock){clock=sec;$('airTime').textContent='KST '+new Date(sec*1000+32400000).toISOString().slice(11,19)}
+$('airMeter').style.transform='scaleX('+elapsed/18000+')'
+let live=index===2&&!bell.hidden,step=live?bell.querySelector('strong')?.textContent:Math.floor(elapsed/9000)
+if(segment!==step){
+segment=step
+let story=stories[index]
+$('airText').textContent=live?('진해구청 앞 광장에서 진행 중인 가상 타종식입니다. '+(soundOn?'':'소리를 켜면 종소리를 들을 수 있습니다.')):story[3+step]
+$('airTitle').textContent=live?('제야의 종  |  '+step):story[2]
+$('airCat').textContent=live?(bell.textContent.includes('미리보기')?'미리보기':'현장 중계'):story[1]
+$('airGo').textContent=index===2&&!live?'타종 미리보기 ↗':'현장 둘러보기 ↗'}
+}})()
+
 function draw(){
 let now=performance.now()/1000;positionTrain(now);sail(now);drive(now);train.visible=!(ride?.front&&ride.type==='mono');tourBus.visible=ride?.type==='bus'
 if(tourBus.visible){let b=ride.obj;tourBus.position.set(b.x,b.y,b.z);tourBus.rotation.set(-Math.atan2(height(b.x+b.u*7,b.z+b.v*7)-height(b.x-b.u*7,b.z-b.v*7),14),Math.atan2(b.u,b.v),0,'YXZ')}
@@ -3983,7 +4085,7 @@ if(location.hash==='#verify')window.readScene=()=>{
 cam.updateMatrixWorld()
 let project=p=>{let v=p.clone().project(cam);return [(v.x+1)*innerWidth*.5,(1-v.y)*innerHeight*.5,v.z]}
 return {car:driver&&[driver.x,driver.z,driver.speed,driver.yaw,driver.auto],ride:ride?.type,eye:cam.position.toArray(),train:project(train.position.clone().add(new V(0,3,0))),navy:project(fleet[0].vessel.position.clone().add(new V(0,7,0))),buses:traffic.filter(e=>e.bus).map(e=>project(new V(e.x,e.y+3,e.z))).filter(([x,y,z])=>z>0&&z<1&&x>95&&x<innerWidth-95&&y>105&&y<innerHeight-115).sort((a,b)=>a[2]-b[2]),stream:stream?.gain.value,crowd:murmur?.gain.value,state:ac?.state,fire:skyShow.visible}}
-cam.near=Math.max(.36,cam.position.distanceTo(ctl.target)*.007);cam.updateProjectionMatrix();animate(now);townTick();renderer.render(scene,cam);if(photoPending){photoPending=false;let link=document.createElement('a');link.download='Jinhae-Solar.png';link.href=canvas3d.toDataURL();link.click()}
+cam.near=Math.max(.36,cam.position.distanceTo(ctl.target)*.007);cam.updateProjectionMatrix();animate(now);broadcast();townTick();renderer.render(scene,cam);if(photoPending){photoPending=false;let link=document.createElement('a');link.download='Jinhae-Solar.png';link.href=canvas3d.toDataURL();link.click()}
 if(location.hash==='#verify'&&++frame===6){console.debug('render',JSON.stringify(renderer.info.render))
 console.debug('walkers',walkers.length,facade.length/3,city.attributes.position.count)
 let trackMin=Infinity,trackMax=-Infinity
@@ -4007,4 +4109,6 @@ let ok=!ride&&Math.abs(v.z)<1&&x>46&&x<innerWidth-46&&y>42&&y<innerHeight-65&&!s
 s.btn.hidden=!ok;if(ok){shown.push([x,y]);s.btn.style.left=x+'px';s.btn.style.top=y+'px'}}
 $('load').hidden=true;requestAnimationFrame(draw)}
 draw()
+
+if(new URLSearchParams(location.search).get('news')==='1')$('airOpen').click()
 })();</script></html>
