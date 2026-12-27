@@ -408,7 +408,7 @@ body.handset>:is(header,aside,#trips,#dock,details,#dispatch),body.handset:not(.
 <div class="shade" id="mpConfirm" hidden><div class="sheet stack" role="alertdialog"><b id="mpMissing"></b><div class="row"><button id="mpCancel">취소</button><button id="mpGo" class="hot">계속하기</button></div></div></div>
 <div class="shade" id="mpSettings" hidden><form class="sheet stack" id="mpEdit"><h2>내 설정</h2><label>닉네임<input id="mpAlias" maxlength="16" required></label><label><input type="checkbox" id="mpSave">닉네임 영구 저장</label><div class="row"><button id="mpClose" type="button">취소</button><button class="hot">저장</button></div></form></div>
 <div id="mpTools" class="row" hidden><button id="mpMenu">서버 입장</button><button class="fit" aria-label="설정" id="mpGear">⚙</button></div>
-<div id="mpPeople" class="stack" hidden><b id="mpInfo"></b><div class="list" id="mpMembers"></div><div id="mpTeacher" class="stack"><button id="mpMegaphone">확성기 켜기</button><button id="mpSilence">학생 전원 마이크 음소거</button><button id="mpGrant">학생 전원 체험코인 +5,000원 지급</button><button id="mpCall">학생 전원 내 위치로 소집</button><button id="mpLock"></button><button id="mpLate"></button></div><div id="mpDistrict" hidden class="stack">
+<div id="mpPeople" class="stack" hidden><div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><b id="mpInfo"></b><button type="button" id="mpHidePeople">닫기</button></div><div class="list" id="mpMembers"></div><div id="mpTeacher" class="stack"><button id="mpMegaphone">확성기 켜기</button><button id="mpSilence">학생 전원 마이크 음소거</button><button id="mpGrant">학생 전원 체험코인 +5,000원 지급</button><button id="mpCall">학생 전원 내 위치로 소집</button><button id="mpLock"></button><button id="mpLate"></button></div><div id="mpDistrict" hidden class="stack">
 <b>구역 연산</b>
 <label id="mpAssistOption"><input type="checkbox" id="mpAssist">내 기기로 주변 이동 연산 돕기</label>
 <div class="hint" id="mpWork"></div><div class="hint" id="mpAssignments" style="overflow-wrap:anywhere"></div>
@@ -4462,7 +4462,7 @@ else if(n===2){photoPending=true;stampTrip(2,'솔라타워 기념사진 촬영!'
 $('eat').onclick=()=>{if(item<0||!game)return;say(item===4?'꽃갈피를 여행 수첩에 끼웠어요':goods[item][0]+' 맛있게 '+(item===3?'마셨어요':'먹었어요'));item=-1}
 const dirs={KeyW:'w',KeyS:'s',KeyA:'a',KeyD:'d',ArrowUp:'w',ArrowDown:'s',ArrowLeft:'a',ArrowRight:'d'}
 window.addEventListener('keydown',e=>{
-if(!game||$('ticket').open||e.ctrlKey||e.altKey||e.metaKey)return
+if(!game||$('ticket').open||!$('phoneShade').hidden||e.ctrlKey||e.altKey||e.metaKey)return
 if(dirs[e.code]){e.preventDefault();held.add(dirs[e.code])}
 if(e.repeat)return
 if(e.code==='Escape')$(queue?'cancelLine':'leavePlay').click()
@@ -4607,14 +4607,14 @@ $('autoDrive').onclick=()=>{setPilot(!driver.auto);$('autoDrive').blur()}
 $('resetCar').onclick=()=>{
 let d=driver,b=nearestLane(d.x,d.z,d.yaw)||nearestLane(d.x,d.z,d.yaw,true)
 if(!b)return
-;[d.x,d.z]=lanePoint(b);d.yaw=Math.atan2(b.v,b.u);d.speed=d.steer=d.look=0;d.lane=b;setPilot(false);$('resetCar').blur()}
+;[d.x,d.z]=lanePoint(b);d.yaw=Math.atan2(b.v,b.u);d.speed=d.steer=d.look=0;d.lane=b;d.upper=!!b.s[7];d.y=routeHeight(d.x,d.z,d.upper);setPilot(false);$('resetCar').blur()}
 $('park').onclick=()=>{
 let d=driver;if(!d)return
 guidance.cancel();cityInput.placeholder='상호 · 학교 · 정류장 검색';driver=null;steerKeys.clear();document.body.classList.remove('driving');cam.fov=39;ctl.enabled=true
 ctl.target.set(d.x,d.y,d.z);cam.position.set(d.x-88*Math.cos(d.yaw),d.y+95,d.z-88*Math.sin(d.yaw));ctl.update();$('place').value=''}
 function takeKey(k){if(driver.auto)setPilot(false);steerKeys.add(k)}
 window.addEventListener('keydown',e=>{
-if(!driver||e.ctrlKey||e.altKey||e.metaKey||e.target===cityInput)return
+if(!driver||!$('phoneShade').hidden||e.ctrlKey||e.altKey||e.metaKey||e.target===cityInput)return
 if(e.code==='Escape')return $('park').click()
 if(e.target===$('spawnCar'))return
 let k=driveKeys[e.code]
@@ -5006,7 +5006,7 @@ const guidance=(()=>{
   for(const e of graph){
    if(!dist.has(e.a)||e.s[7])continue
    const q=foot(e,goal)
-   if(q.d>160)continue
+   if(q.d>600)continue
    const a=dist.get(e.a),b=dist.get(e.b),left=a.cost+q.t,right=b.cost+e.len-q.t
    const total=e===start?Math.abs(q.t-origin.t):Math.min(left,right)
    const value=q.d+Math.min(22,total*.004)
@@ -5028,7 +5028,20 @@ const guidance=(()=>{
   }
   for(const p of chain.reverse())add(p.node,p.s)
   add(finish,edge.s)
-  return {steps,total,finish}
+  // Route distances stay on the road graph. Steering follows the right lane.
+  for(const e of steps){
+   const w=Math.min(3,e.s[4]*.24)
+   e.dx=-Math.sin(e.yaw)*w;e.dz=Math.cos(e.yaw)*w
+  }
+  for(let i=0;i<steps.length;i++){
+   const e=steps[i],n=steps[i+1]||e
+   e.aim=e.b
+   for(const scale of [.5,.32,.16]){
+    const x=e.b.x+(e.dx+n.dx)*scale,z=e.b.z+(e.dz+n.dz)*scale
+    if(roadClear(x,z)&&onAsphalt(x,z,-.5,8)){e.aim={x,z};break}
+   }
+  }
+  return {steps,total,finish,goal}
  }
  function cancel(){
   route=destination=null;panel.hidden=true;cityInput.value='';closeSearch()
@@ -5044,19 +5057,22 @@ const guidance=(()=>{
    if(driver.auto)setPilot(false)
    return
   }
+  if(route.finish.d>160)title.textContent=item.name+' · 도로까지만 안내'
   if(!route.steps.length||route.total<8)return arrive(driver)
   hint.textContent=(reroute?'재탐색 · ':'경로 안내 · ')+meters(route.total)
  }
  const meters=d=>d>=1000?(d/1000).toFixed(1)+' km':Math.ceil(d)+' m'
  function arrive(d){
-  hint.textContent='도착 · '+(route.finish.d>12?'입구 방향 도보 약 '+meters(route.finish.d):'목적지 부근')
+  const gap=length(d,route.goal)
+  hint.textContent=gap>12?'도로 도착 · 입구까지 직선 약 '+meters(gap):'도착 · 목적지 부근'
   if(d.auto){d.speed=0;setPilot(false)}
   route=null
  }
  function update(d,c){
   if(!route)return
   let closest=Infinity,q
-  for(let i=Math.max(0,index-2);i<Math.min(route.steps.length,index+12);i++){
+  const end=d.auto?index+1:Math.min(route.steps.length,index+12)
+  for(let i=d.auto?index:Math.max(0,index-2);i<end;i++){
    const p=foot(route.steps[i],d)
    if(p.d<closest){closest=p.d;q=p;index=i}
   }
@@ -5083,18 +5099,20 @@ const guidance=(()=>{
  function pilot(d,dt){
   if(!route)return false
   let e=route.steps[index],p=foot(e,d)
-  while(index<route.steps.length-1&&length(d,e.b)<1.25){e=route.steps[++index];p=foot(e,d)}
+  while(index<route.steps.length-1&&length(d,e.aim)<1.25){e=route.steps[++index];p=foot(e,d)}
   const remain=route.total-e.offset-p.t
   if(remain<=4&&p.d<7){arrive(d);return true}
   const speed=Math.min(16,7+e.s[4]*.45,6+(e.len-p.t)*.6,remain)
   d.speed+=clampDrive(speed-d.speed,-dt*9,dt*5)
   if(d.forward<Math.max(4,d.speed*.87))d.speed=Math.min(d.speed,Math.max(0,d.forward*1.25))
-  const x=e.b.x-d.x,z=e.b.z-d.z,h=Math.hypot(x,z),step=Math.min(1,dt*d.speed/Math.max(h,.01))
+  const x=e.aim.x-d.x,z=e.aim.z-d.z,h=Math.hypot(x,z),step=Math.min(1,dt*d.speed/Math.max(h,.01))
   const nx=d.x+x*step,nz=d.z+z*step
   if(!roadClear(nx,nz)||!onAsphalt(nx,nz,-.5,8)){
    d.speed=0;setPilot(false);hint.textContent='도로 경계 · 직접 운전으로 복귀';return true
   }
-  d.x=nx;d.z=nz;d.lane.s=e.s
+  d.x=nx;d.z=nz
+  const sign=e.s[2]*p.u+e.s[3]*p.v>=0?1:-1
+  d.lane=directionOf(e.s,sign,closestLine(e.s,nx,nz).t)
   const turn=Math.atan2(Math.sin(e.yaw-d.yaw),Math.cos(e.yaw-d.yaw))
   d.yaw+=clampDrive(turn*dt*5,-dt*2.2,dt*2.2);d.steer=clampDrive(turn,-1,1)
   return true
@@ -5876,7 +5894,7 @@ const stores=(()=>{
   mood(el('Emoji'),self.root,current,hand?.sku,free?phase():0)
  }
  window.addEventListener('keydown',e=>{
-  if(!mode||!$('mpSettings').hidden||!$('mpGate').hidden)return
+  if(!mode||!$('mpSettings').hidden||!$('mpGate').hidden||!$('phoneShade').hidden)return
   if(!el('Shade').hidden){
    if(e.code==='Escape')closePanel()
    e.stopImmediatePropagation();return
@@ -6372,7 +6390,7 @@ const voice=(()=>{
   return true
  }
  function update(){
-  if(press&&(press.place!==(stores.current||0)||blocked()))stop()
+  if(press&&(press.place!==(stores.current||0)||blocked()||!$('phoneShade').hidden||!$('stShade').hidden||!ui('Settings').hidden||press.key!=='v'&&document.body.classList.contains('handset')&&!document.body.classList.contains('phoneTalking')))stop()
   for(const [id,lane] of lanes)if(lane.end<audio.currentTime-1||!spatial(id,lane))remove(id)
  }
  function play(id,m){
@@ -6411,7 +6429,7 @@ const voice=(()=>{
  }
  function receive(m){if(valid(m))play(m.id,m)}
  async function start(key){
-  if(press||blocked()||document.hidden)return
+  if(press||blocked()||document.hidden||$('phoneShade')?.hidden===false)return
   const run=++session
   press={key,place:stores.current||0};status()
   try{
@@ -6457,6 +6475,9 @@ const voice=(()=>{
   start('v')
  },true)
  window.addEventListener('keyup',e=>{if(e.code==='KeyV')release('v')},true)
+ window.addEventListener('focusin',e=>{
+  if(press&&e.target?.matches?.('input,select,textarea,[contenteditable]'))stop()
+ })
  window.addEventListener('blur',stop)
  window.addEventListener('pagehide',close)
  window.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
@@ -6785,6 +6806,9 @@ function createDistrictSimulation(){
   const prev=peer,oldLeader=leader
   peer=leader=directory=hostLink=attempt=room=null;busy=false;myId=''
   clients.clear();people.clear();positions.clear();banned.clear()
+  previous.clear();lastFull=-10;placeChanged=false
+  if($('ticket').open)$('ticket').close()
+  if(document.body.classList.contains('onAir'))$('airExit')?.click()
   prev?.destroy();oldLeader?.destroy()
   for(const id of ['People','Confirm','Settings','Toast'])show(id,false)
   ui('Log').replaceChildren();ui('Text').value='';ui('Code').value=''
@@ -6801,6 +6825,7 @@ function createDistrictSimulation(){
  }
  on('WaitExit',leave);on('Exit',leave)
  on('Solo',()=>{reset();stores.account('general');district.startWorld(true);show('Gate',false);show('Tools')})
+ on('HidePeople',()=>show('People',false))
  on('Menu',()=>{if(!room)return exit();show('People',ui('People').hidden)})
  on('Gear',()=>{
   ui('Alias').value=nickname();ui('Save').checked=ui('Keep').checked;show('Settings');ui('Alias').focus()
@@ -6857,10 +6882,11 @@ function createDistrictSimulation(){
   if(!peer?.open||room&&!room.owner||directory?.open&&!force)return
   if(!force&&Date.now()<nextLookup)return
   nextLookup=Date.now()+8500
+  if(!room&&force)label('Rooms','방 목록을 찾는 중…')
   const old=directory
   const c=directory=peer.connect(prefix()+'directory',{reliable:true})
   old?.close()
-  if(!c)return
+  if(!c){if(!room)label('Rooms','목록을 불러오지 못했어요. 새로고침해 주세요.');return}
   c.on('open',()=>{if(directory!==c)return c.close();if(room?.owner)send(c,listing())})
   c.on('data',rows=>{if(directory===c)listRooms(rows)})
   c.on('close',()=>{if(directory===c){directory=null;if(!room)label('Rooms','목록에 다시 연결 중…')}})
@@ -6877,7 +6903,7 @@ function createDistrictSimulation(){
    if(peer!==p)return
    if(e.type==='peer-unavailable'){
     if(String(e.message).includes(prefix()+'directory')){
-     if(!room)listRooms([])
+     if(!room){if(!directory?.open)listRooms([])}
      else if(room.owner)elect()
     }else if(attempt)abort('방을 찾을 수 없어요. 코드와 서버 종류를 확인하세요.')
    }else if(!p.open&&!room)label('Rooms','연결에 실패했어요. 새로고침하거나 혼자 둘러보세요.')
@@ -6944,7 +6970,7 @@ function createDistrictSimulation(){
   const c=attempt=peer.connect(selected.id,{reliable:true})
   if(!c)return fail('연결할 수 없습니다.')
   busy=true;fail('방장에게 연결 중…')
-  c.on('open',()=>send(c,{t:'join',mode,name:nickname(),password,device}))
+  c.on('open',()=>{if(c!==attempt)return c.close();send(c,{t:'join',mode,name:nickname(),password,device})})
   c.on('data',m=>{if(c===attempt||c===hostLink)receive(c,m)})
   c.on('close',()=>{if(c===attempt)abort('입장하지 못했습니다.');else if(c===hostLink)exit('방장과의 연결이 종료됐습니다.')})
   c.on('error',()=>{if(c===attempt)abort('연결에 실패했습니다.')})
@@ -6957,17 +6983,18 @@ function createDistrictSimulation(){
   publish()
  }
  function accept(c){
+  const ownerRoom=room
   let ended=false,lastChat=0,lastMove=0,lastRename=0
   const refuse=s=>{ended=true;close(c,s)}
   const crowded=()=>!validCap(room.cap)||people.size>=room.cap||people.size>=limit()
   c.on('open',()=>{
-   if(!room?.owner||!c.peer.startsWith(prefix()))return refuse('서버 종류가 다릅니다.')
+   if(room!==ownerRoom||!room?.owner||!c.peer.startsWith(prefix()))return refuse('서버 종류가 다릅니다.')
    if(crowded())return refuse(full)
   })
   setTimeout(()=>{if(clients.get(c.peer)!==c)c.close()},12000)
   c.on('close',()=>drop(c));c.on('error',()=>{drop(c);c.close()})
   c.on('data',m=>{
-   if(ended||!room?.owner||!m||typeof m!=='object')return
+   if(ended||room!==ownerRoom||!room?.owner||!m||typeof m!=='object')return
    const id=c.peer,now=Date.now()
    if(clients.get(id)!==c){
     if(!c.open||m.t!=='join'||m.mode!==mode||!id.startsWith(prefix()))return refuse('잘못된 입장 요청입니다.')
@@ -7261,6 +7288,7 @@ const mobileHUD=(()=>{
   document.body.classList.toggle('phoneTalking',on)
   $('phoneChat').textContent=on?'채팅 닫기':'채팅'
   if(!on)$('mpText').blur()
+  else $('mpPeople').hidden=true
  }
  function close(){
   for(const [node,anchor] of parked)anchor.replaceWith(node)
@@ -7268,6 +7296,7 @@ const mobileHUD=(()=>{
  }
  function open(){
   chat(false);$('mpPeople').hidden=true;close()
+  held.clear();steerKeys.clear()
   const pick=selector=>document.querySelector(selector)
   const list=[$('dispatch'),driver?pick('#cockpit section'):game&&!stores.inside?pick('#quest section'):null,
    ...(!game&&!driver?[$('trips'),$('find')]:[]),$('mpTools'),$('stBar'),
@@ -7291,7 +7320,7 @@ const mobileHUD=(()=>{
  $('phoneExit').onclick=()=>$(driver?'park':game?'leavePlay':'leave').click()
  $('phoneAngle').onclick=()=>$('angle').click()
  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!shade.hidden){e.stopImmediatePropagation();close()}},true)
- let last=''
+ let last='',context=''
  return ()=>{
   const active=compact&&$('mpGate').hidden&&!document.body.classList.contains('onAir')
   const trip=!!ride,driving=!!driver,playing=!!game,indoors=!!stores.inside
@@ -7299,6 +7328,9 @@ const mobileHUD=(()=>{
   const key=[active,compact,trip,driving,playing,indoors,news,$('mpChat').hidden,ride?.front].join('|')
   if(key===last)return
   last=key
+  const next=[trip,driving,playing,indoors].join('|')
+  if(context!==next&&!shade.hidden)close()
+  context=next
   document.body.classList.toggle('handset',compact)
   if(!active){close();chat(false)}
   bar.hidden=!active
