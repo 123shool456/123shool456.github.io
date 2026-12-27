@@ -347,6 +347,32 @@ body.handset>:is(header,aside,#trips,#dock,details,#dispatch),body.handset:not(.
 .handset #phoneBar button{padding:8px 11px}
 @media(max-height:490px){.handset #phoneSheet{max-height:94dvh}.handset #stInside{top:8px;left:38vw}.handset #stInside #stIdentity{max-height:54px}.handset #stFloors{top:67px}.handset #mpChat{max-height:64vh;overflow:auto}}
 </style>
+<style>
+#mapPan{display:none}
+.handset #mapPan:not([hidden]){
+ --key:clamp(44px,12vw,52px);display:grid;grid-template-columns:repeat(3,var(--key));grid-template-rows:repeat(3,var(--key));gap:3px;
+ position:fixed;left:max(12px,env(safe-area-inset-left));bottom:calc(30px + env(safe-area-inset-bottom));z-index:26;
+ touch-action:none;user-select:none;-webkit-touch-callout:none;pointer-events:none
+}
+#mapPan button{
+ pointer-events:auto;touch-action:none;-webkit-tap-highlight-color:transparent;display:grid;place-items:center;
+ padding:0;background:#fffef4e8;color:#114f49;border:1px solid #fff;border-radius:15px;
+ box-shadow:0 2px 8px #16383c38;font-size:18px
+}
+#mapPan button.down,#mapPan button:active{background:#125d54;color:white;transform:scale(.95)}
+#mapPan button:nth-child(1){grid-area:1/2}
+#mapPan button:nth-child(2){grid-area:2/1}
+#mapPan button:nth-child(3){grid-area:2/3}
+#mapPan button:nth-child(4){grid-area:3/2}
+#mapPan::after{content:'';grid-area:2/2;align-self:center;justify-self:center;width:10px;height:10px;background:#195c54;border:3px solid #fffef4;border-radius:50%;box-shadow:0 1px 5px #14342f55}
+@media(max-height:450px){.handset #mapPan:not([hidden]){--key:44px;bottom:max(10px,env(safe-area-inset-bottom))}}
+</style>
+<div id="mapPan" role="group" aria-label="지도 화면 이동" hidden>
+<button aria-label="지도 위로 이동" data-pan="up">▲</button>
+<button aria-label="지도 왼쪽으로 이동" data-pan="left">◀</button>
+<button aria-label="지도 오른쪽으로 이동" data-pan="right">▶</button>
+<button aria-label="지도 아래로 이동" data-pan="down">▼</button>
+</div>
 <div id="phoneBar" hidden><button id="phoneMenu" aria-expanded="false">☰ 메뉴</button><button id="phoneChat" hidden>채팅</button><button id="phoneNews" hidden>출동</button><button id="phoneAngle" hidden>전방</button><button id="phoneExit" hidden>하차</button></div>
 <div id="phoneShade" hidden><div id="phoneSheet" role="dialog" aria-modal="true" aria-label="진해구 지도 메뉴"><div id="phoneHead"><strong>진해구 · 봄나들이</strong><button id="phoneClose">닫기 ✕</button></div><div id="phoneBody"></div></div></div>
 
@@ -7142,6 +7168,64 @@ function createDistrictSimulation(){
  return frame
 })()
 
+// Translate both ends of the orbit camera along its horizontal screen axes.
+const mapPan=(()=>{
+ const pad=$('mapPan'),keys=Array.from(pad.querySelectorAll('button')),pressed=new Map()
+ let last=0
+ function available(){
+  return compact&&ctl.enabled&&!game&&!driver&&!ride&&!stores.inside&&!document.hidden&&
+   !document.body.classList.contains('onAir')&&!document.body.classList.contains('phoneTalking')&&
+   $('mpGate').hidden&&$('mpSettings').hidden&&$('mpPeople').hidden&&$('phoneShade').hidden&&$('stShade').hidden
+ }
+ function paint(){
+  const active=new Set(pressed.values())
+  for(const key of keys)key.classList.toggle('down',active.has(key))
+ }
+ function clear(){if(pressed.size){pressed.clear();paint()}}
+ function release(e){if(pressed.delete(e.pointerId))paint()}
+ function move(dt){
+  const active=new Set(pressed.values())
+  const right=active.has(keys[2])-active.has(keys[1]),up=active.has(keys[0])-active.has(keys[3])
+  const norm=Math.hypot(right,up)
+  if(!norm)return
+  flight=null
+  const yaw=ctl.getAzimuthalAngle(),c=Math.cos(yaw),s=Math.sin(yaw)
+  const span=2*cam.position.distanceTo(ctl.target)*Math.tan(cam.fov*Math.PI/360)*Math.min(1,cam.aspect)
+  const step=dt*Math.min(2800,Math.max(12,span*.58))/norm
+  const dx=step*(c*right-s*up),dz=step*(-s*right-c*up)
+  ctl.target.x+=dx;ctl.target.z+=dz
+  cam.position.x+=dx;cam.position.z+=dz
+ }
+ for(const key of keys){
+  key.onpointerdown=e=>{
+   if(e.button!==0||!available())return
+   e.preventDefault();key.setPointerCapture(e.pointerId)
+   const first=!pressed.size
+   pressed.set(e.pointerId,key);paint()
+   if(first){last=performance.now();move(.04)}
+  }
+  key.onpointermove=e=>{
+   if(!pressed.has(e.pointerId))return
+   const next=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-pan]')
+   if(pressed.get(e.pointerId)!==next){pressed.set(e.pointerId,next);paint()}
+  }
+  key.onpointerup=key.onpointercancel=key.onlostpointercapture=release
+  key.oncontextmenu=e=>e.preventDefault()
+  key.onclick=e=>{if(e.detail===0&&available()){pressed.set(-1,key);move(.09);pressed.delete(-1)}}
+ }
+ window.addEventListener('blur',clear)
+ window.addEventListener('pagehide',clear)
+ window.addEventListener('resize',clear)
+ document.addEventListener('visibilitychange',clear)
+ return now=>{
+  const visible=available()
+  if(pad.hidden===visible)pad.hidden=!visible
+  if(!visible){clear();return}
+  if(!pressed.size)return
+  move(Math.min(.08,Math.max(0,(now-last)/1000)));last=now
+ }
+})()
+
 const mobileHUD=(()=>{
  if(!document.querySelector('header')?.parentNode)return ()=>{}
  const bar=$('phoneBar'),shade=$('phoneShade'),body=$('phoneBody'),menu=$('phoneMenu')
@@ -7200,7 +7284,7 @@ const mobileHUD=(()=>{
 })()
 
 function draw(){
-mobileHUD();let now=performance.now()/1000;multiplayer.district.before(now*1000)
+mobileHUD();mapPan(performance.now());let now=performance.now()/1000;multiplayer.district.before(now*1000)
 if(stores.inside){
  stores.tick(now*1000)
  if(stores.inside){
