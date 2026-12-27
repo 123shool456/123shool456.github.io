@@ -44,7 +44,7 @@ body[data-light="2"] #weather [data-time][aria-pressed=true]{background:#ffda97;
 </style>
 <dialog id="ticket" style="border:0;border-top:9px solid #17786d;border-radius:12px;background:#fff9e7;color:#233c48;text-align:center;padding:24px 44px"><b style="letter-spacing:3px;color:#a55042">진해 벚꽃 여행</b><h2>경화　 →　 진해</h2><p style="border-top:2px dashed #ccbfa7;padding-top:14px">봄 한정 기념 승차권　·　1인</p><form method="dialog"><button style="padding:10px;background:#136358;color:white;border-radius:9px">여행 수첩에 넣기</button></form></dialog>
 <div id="quest">
-<section><select id="zone"><option>여좌천 장터</option><option>경화역</option><option>솔라타워</option></select><strong id="wallet"></strong><b id="marks"></b><button id="leavePlay">지도 ↗</button></section>
+<section><select id="zone"><option>여좌천 장터</option><option>경화역</option><option>솔라타워</option><option>자유 걷기</option></select><strong id="wallet"></strong><b id="marks"></b><button id="leavePlay">지도 ↗</button></section>
 <article><div id="notice" aria-live="polite"></div><div><button id="act"></button> <button id="cancelLine" hidden>줄 나가기</button><button id="eat"></button></div><small>WASD · 방향키 이동　 E 상호작용　 F 소지품　 Esc 줄 나가기 / 지도</small></article>
 <div id="pad"><button data-dir="w">▲</button><button data-dir="a">◀</button><button data-dir="s">▼</button><button data-dir="d">▶</button></div>
 </div>
@@ -121,11 +121,105 @@ body[data-light="2"] #weather [data-time][aria-pressed=true]{background:#ffda97;
 <div id="airLine"><strong id="airTitle"></strong><button id="airGo">현장 둘러보기 ↗</button></div>
 <div id="airText"></div><div id="airMeter"></div></div></section>
 <style>@media(max-width:530px){#airCtrl{max-width:100%;flex-wrap:wrap;justify-content:space-between}#airCtrl :is(button,select){font-size:11px;padding:8px 5px}#airList{max-width:85px}#airTitle{font-size:17px}#airText{font-size:13px}}</style><div id="find"><input id="queryTown" placeholder="상호 · 학교 · 정류장 검색" aria-label="아파트와 상점 검색" autocomplete="off"><div id="nearbyButtons"><button id="quick0">다이소</button><button id="quick1">학교</button><button id="quick2">학원가</button><button id="quick3">식당</button></div><style>#stopLine{display:flex;gap:4px;margin:0 7px 7px}#stopLine button{background:#087979;color:white;border-radius:7px;padding:8px 2px;font-size:12px;flex:1}#stopLine #stopRide{background:#20445b}#stopRide[hidden]{display:none}</style><div id="stopLine"><button id="stopGo">버스 정류장　›</button><button id="stopRide" hidden>버스 따라가기</button></div><button id="airOpen"><b>JH24</b> 가상 뉴스 보기 <span>▶</span></button><button id="bellTour">진해구청 · 제야의 종</button><div id="matches" hidden></div></div>
-<nav id="trips"><button id="motor">운전하기</button><button id="play">직접 걷기</button><select id="rides" aria-label="탑승 투어"><option value="">탑승 투어</option><option value="mono">모노레일</option><option value="navy">해군 함정</option><option value="bus">시내버스</option></select><button id="angle" hidden>전방</button><button id="leave" hidden>하차</button><button id="sound" aria-pressed="false">소리 켜기</button><button id="fire" title="밤하늘 불꽃놀이">불꽃놀이</button></nav>
+<nav id="trips"><button id="motor">운전하기</button><button id="play">자유 걷기</button><select id="rides" aria-label="탑승 투어"><option value="">탑승 투어</option><option value="mono">모노레일</option><option value="navy">해군 함정</option><option value="bus">시내버스</option></select><button id="angle" hidden>전방</button><button id="leave" hidden>하차</button><button id="sound" aria-pressed="false">소리 켜기</button><button id="fire" title="밤하늘 불꽃놀이">불꽃놀이</button></nav>
 
 <div id="load">진해구 지형을 그리는 중…</div><div id="pins"></div>
 <header><small>CHANGWON &nbsp; / &nbsp; 3D</small><h1>진해구<span>경상남도 창원시</span></h1></header>
 <aside><button id="north" title="북쪽 정렬">N</button><button id="plus" title="확대">+</button><button id="minus" title="축소">−</button></aside>
+<style>
+#mp{--pine:#096458;--line:#d6e5e1;color:#143c40;line-height:1.45}
+#mp [hidden],.roaming #quest article :is(small,div:nth-child(2)){display:none!important}
+#mp button,#mp input{border:1px solid var(--line);font:inherit;border-radius:11px;padding:9px 12px;color:inherit;background:white;min-width:0}
+#mp button{font-weight:bold;font-size:13px}
+#mp button:hover{background:#e6f6f1}
+#mp button:disabled{opacity:.55;cursor:default}
+#mp .hot,#mp button[aria-pressed=true]{background:var(--pine);color:white;border-color:var(--pine)}
+#mp .hot:hover{background:#064c45}
+#mp input:focus{outline:2px solid #299587}
+#mp input:not([type=checkbox]){width:100%}
+#mp input[type=checkbox]{accent-color:var(--pine);margin:0 5px 0 0}
+#mp .row{display:flex;gap:8px;align-items:center}
+#mp .row>*{flex:1}
+#mp .fit{flex:none;white-space:nowrap}
+#mp .stack{display:grid;gap:12px;min-width:0;grid-template-columns:minmax(0,1fr)}
+#mp .hint{font-size:12px;color:#46676a}
+#mp label{display:block;font-weight:bold;font-size:13px}
+#mp label input{margin-top:5px;font-weight:400;font-size:15px}
+#mp .shade{position:fixed;inset:0;z-index:60;background:#092c3966;display:grid;place-items:center;padding:12px;backdrop-filter:blur(4px)}
+#mp .sheet{background:#fbfffcf5;width:min(460px,100%);max-height:94dvh;overflow:auto;padding:24px;border-radius:24px;box-shadow:0 20px 80px #0b2a3840;border:1px solid #ffffffcf}
+#mp h2{font-size:24px;letter-spacing:-1px;margin:0;overflow-wrap:anywhere}
+#mp .kicker{letter-spacing:2px;color:#20776d;font-weight:800;font-size:11px}
+#mp .flower{font-size:34px;color:#c25a78;background:#ffe3eb;width:54px;text-align:center;border-radius:18px}
+#mp .tabs{background:#e5efeb;border-radius:14px;padding:4px}
+#mp .tabs button:not([aria-pressed=true]){background:transparent;border-color:transparent}
+#mp .list{background:#edf5f1;border-radius:13px;padding:9px;max-height:23dvh;overflow:auto;overflow-wrap:anywhere}
+#mp .list button{margin:2px 0}
+#mp .list>button{width:100%;text-align:left}
+#mp .danger,#mpError{color:#a6354d}
+#mpError:empty{display:none}
+#mpTools,#mpPeople,#mpChat,#mpToast{position:fixed;z-index:32;box-shadow:0 4px 22px #163b4826;background:#fafffcf5;border-radius:15px;padding:6px}
+#mpTools{right:15px;top:46%}
+#mpPeople{right:15px;top:calc(46% + 54px);padding:13px;width:min(315px,94vw);max-height:44dvh;overflow:auto}
+#mpChat{bottom:80px;left:14px;width:min(305px,94vw);padding:8px}
+#mpLog{max-height:145px;overflow:auto;overflow-wrap:anywhere;font-size:13px}
+#mpLog div{padding:3px}
+#mpToast{left:50%;transform:translateX(-50%);top:24%;z-index:80;background:#143c40;color:white;padding:10px 18px;pointer-events:none}
+#mp .tag3{position:fixed;z-index:7;transform:translate(-50%,-100%);pointer-events:none;text-align:center;font-size:12px}
+#mp .tag3 b{color:white;background:#0d4645e6;padding:4px 8px;border-radius:9px;white-space:nowrap}
+#mp .tag3 div{background:white;max-width:210px;overflow-wrap:anywhere;border-radius:14px;padding:8px 10px;margin:0 auto 8px;box-shadow:0 3px 12px #0014}
+#mp .tag3 div:empty{display:none}
+.playing #mpChat{bottom:152px}
+#mpConfirm,#mpSettings{z-index:72!important}
+@media(max-width:760px){
+ #mp .sheet{padding:16px}
+ #mpTools{right:7px;top:39%}
+ #mpPeople{top:calc(39% + 50px);right:7px}
+ #mpChat{left:6px;bottom:192px;width:min(295px,94vw)}
+ #mpChat:not(:focus-within){width:auto}
+ #mpChat:not(:focus-within) #mpLog{display:none}
+ #mpChat:not(:focus-within) #mpText{width:95px}
+ #mpChat:not(:focus-within) #mpSend{display:none}
+ .playing #mpChat{bottom:193px}.driving #mpChat{bottom:96px}
+ #mp input:not([type=checkbox]){font-size:16px}
+}
+</style>
+<div id="mp">
+<div class="shade" id="mpGate" role="dialog" aria-modal="true" aria-label="진해 봄나들이 입장">
+<div class="sheet stack">
+<div class="row"><div><div class="kicker">JINHAE　/　3D MAP</div><h2>진해 봄나들이</h2></div><div class="flower fit">✿</div></div>
+<div id="mpLobby" class="stack">
+<div class="row tabs"><button id="mpPublic" aria-pressed="true">일반 서버</button><button id="mpSchool" aria-pressed="false">교육용 서버</button></div>
+<div><label>닉네임 <input id="mpName" required maxlength="16" placeholder="지도에 표시할 별명" autocomplete="off"></label>
+<label class="hint" style="margin-top:7px"><input id="mpKeep" type="checkbox">닉네임을 영구 저장할까요? (설정에서 나중에 변경 가능)</label></div>
+<div id="mpBrowse" class="stack">
+<div class="row"><b id="mpTitle">열린 일반 방</b><button id="mpRefresh" class="fit">새로고침</button></div>
+<div id="mpRooms" class="list hint" aria-live="polite">방 목록을 찾는 중…</div>
+<div class="row"><input id="mpCode" maxlength="12" aria-label="방 코드" placeholder="방 코드로 입장"><button class="fit" id="mpByCode">입장</button></div>
+<button class="hot" id="mpCreate">일반 방 만들기</button>
+</div>
+<form id="mpForm" class="stack" hidden>
+<b id="mpHeading"></b>
+<div id="mpNew" class="row"><label><span id="mpCaption">방 이름</span><input id="mpRoom" maxlength="32" autocomplete="off"></label>
+<label class="fit">최대 인원 (방장 포함)<input type="number" id="mpCap" min="2" max="100" value="12"></label></div>
+<label>비밀번호 <input id="mpPassword" type="password" maxlength="64" autocomplete="new-password"></label>
+<div class="row"><button type="button" id="mpBack">취소</button><button class="hot" id="mpSubmit">입장</button></div>
+</form>
+<div class="hint">방 이름은 공개돼요. 실명 대신 별명을 쓰고 방 전용 비밀번호를 사용하세요. P2P 연결 시 상대에게 IP 주소가 보일 수 있어요.</div>
+<button id="mpSolo">혼자 지도 둘러보기</button>
+</div>
+<div id="mpWait" class="stack" hidden><h2 id="mpClass"></h2><div id="mpWaitCode"></div><b id="mpCount"></b><div class="list" id="mpRoster"></div>
+<div id="mpWaiting">선생님이 수업을 시작할 때까지 기다려 주세요.</div>
+<button class="hot" id="mpStart">수업 시작</button><button id="mpWaitExit">대기실 나가기</button></div>
+<div id="mpError" role="alert"></div>
+</div></div>
+<div class="shade" id="mpConfirm" hidden><div class="sheet stack" role="alertdialog"><b id="mpMissing"></b><div class="row"><button id="mpCancel">취소</button><button id="mpGo" class="hot">계속하기</button></div></div></div>
+<div class="shade" id="mpSettings" hidden><form class="sheet stack" id="mpEdit"><h2>내 설정</h2><label>닉네임<input id="mpAlias" maxlength="16" required></label><label><input type="checkbox" id="mpSave">닉네임 영구 저장</label><div class="row"><button id="mpClose" type="button">취소</button><button class="hot">저장</button></div></form></div>
+<div id="mpTools" class="row" hidden><button id="mpMenu">서버 입장</button><button class="fit" aria-label="설정" id="mpGear">⚙</button></div>
+<div id="mpPeople" class="stack" hidden><b id="mpInfo"></b><div class="list" id="mpMembers"></div><div id="mpTeacher" class="stack"><button id="mpCall">학생 전원 내 위치로 소집</button><button id="mpLock"></button><button id="mpLate"></button></div><button class="danger" id="mpExit">방 나가기</button></div>
+<div id="mpChat" hidden><div id="mpLog" aria-live="polite"></div><form class="row" id="mpTalk"><input id="mpText" maxlength="120" placeholder="채팅 열기" aria-label="채팅" autocomplete="off"><button id="mpSend" class="hot fit">전송</button></form></div>
+<div id="mpToast" role="status" hidden></div>
+</div>
+
 <canvas id="fx"></canvas><div id="dock"><nav><select id="place" aria-label="명소로 이동"><option value="">명소로 이동</option></select><button id="home">전체 보기</button><button id="tags" aria-pressed="true">지명</button><button id="estimates" aria-pressed="true">추정 건물</button><button id="buildings" aria-pressed="true">건물</button></nav>
 <nav id="weather" aria-label="시간대와 계절"><button data-time="0">낮</button><button data-time="1">노을</button><button data-time="2">밤</button><i></i><button data-season="0">봄 벚꽃</button><button data-season="1">여름</button><button data-season="2">가을</button><button data-season="3">겨울</button></nav></div>
 <details><summary>조작법 · 지도 정보</summary>드래그로 회전하고 휠로 확대합니다.<br>오른쪽 드래그로 이동합니다.<br>터치 화면은 두 손가락으로 이동·확대합니다.<br>탈것을 클릭하거나 탑승 메뉴로 자동 투어를 시작하세요. 전방 버튼으로 탑승 시점을 바꿀 수 있어요. 드래그 또는 Esc로 종료합니다. 소리는 직접 켤 수 있습니다.<br>여좌천 벚꽃장터를 선택하면 봄이 됩니다. 명소로 이동에서 거리 산책과 모노레일, 선박을 가까이 볼 수 있습니다. 밤하늘은 별빛 진해만을 선택하세요.<hr>진해구와 주변 지역을 담은 지형 모형입니다. 높이와 명소 크기를 강조했으며 일부 건물과 위치는 추정치입니다. 교통과 항로는 연출한 장면입니다. 행정 경계는 표시하지 않습니다.<br>상점·단지 자료는 OpenStreetMap과 소상공인시장진흥공단 상가(상권)정보 경남 2025년 6월 자료, 피렐리 매장 안내를 사용했습니다. 상점의 현 영업 여부와 실제 모습은 다를 수 있습니다. 학교와 학원은 공개 지도 및 상가 위치를 바탕으로 배치했고, 교사와 운동장 모양 및 사람들의 활동은 연출입니다. 지역별 누락과 중복이 있을 수 있습니다. 매장 외관과 교량 높이는 연출입니다. 검색 핀은 자료상 위치이며 도로와 겹치면 모형을 길가로 조정했습니다. 추정 건물을 끄면 도로를 따라 임의로 채운 건물이 숨겨집니다. 간판, 층수 미상 건물과 도로 표시는 모형입니다. 신호등은 장식입니다.<br>표고 · AWS Terrain Tiles (Mapzen)<br>지도 · OpenFreeMap / OpenMapTiles<br>렌더링 · Three.js r160<br><a href="https://www.data.go.kr/data/15012005/openapi.do" target="_blank" rel="noopener">소상공인시장진흥공단 상권정보</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap ODbL</a></details>
@@ -1909,6 +2003,44 @@ let dx=x-pack[base],dz=z-pack[base+1],u=pack[base+2],v=pack[base+3]
 let f=T.MathUtils.clamp((dx*u+dz*v)*pack[base+5],0,1)
 if((dx-u*f)**2+(dz-v*f)**2<(w*.5+margin)**2)return true}
 return false}
+// Index only footprints that survived the map's placement filters.
+const walkCells=new Map()
+function addWall(poly,estimate=false){
+ const xs=poly.map(p=>p.x),zs=poly.map(p=>p.y),wall={poly,estimate}
+ for(let a=Math.floor((Math.min(...xs)-1)/40);a<=Math.floor((Math.max(...xs)+1)/40);a++)
+ for(let b=Math.floor((Math.min(...zs)-1)/40);b<=Math.floor((Math.max(...zs)+1)/40);b++){
+  const key=a+b*1024
+  if(!walkCells.has(key))walkCells.set(key,[])
+  walkCells.get(key).push(wall)
+ }
+}
+function passable(x,z){
+ if(x<2||z<2||x>W-2||z>H-2||sea(x,z))return false
+ if(sites.some((s,i)=>i===2?inHall(x,z):i===1?Math.abs(x-s.x)<44&&Math.abs(z-s.z)<23:Math.hypot(s.x-x,s.z-z)<[45,0,0,51][i]))return false
+ for(const {poly,estimate} of walkCells.get(Math.floor(x/40)+1024*Math.floor(z/40))||[]){
+  if(estimate&&!fillGroup.visible)continue
+  let inside=false
+  for(let i=0,j=poly.length-1;i<poly.length;j=i++){
+   const a=poly[j],b=poly[i],u=b.x-a.x,v=b.y-a.y
+   const t=Math.max(0,Math.min(1,((x-a.x)*u+(z-a.y)*v)/(u*u+v*v||1)))
+   if((x-a.x-u*t)**2+(z-a.y-v*t)**2<.63**2)return false
+   if((a.y>z)!==(b.y>z)&&x<a.x+u*(z-a.y)/v)inside=!inside
+  }
+  if(inside)return false
+ }
+ return true
+}
+function openGround(x,z){
+ for(const [a,b] of [[x,z],[9440,2256]]){
+  for(let r=0;r<=500;r+=r<50?2:10)
+   for(let i=0;i<32;i++){
+    let u=a+r*Math.cos(i*Math.PI/16),v=b+r*Math.sin(i*Math.PI/16)
+    if(passable(u,v))return [u,v]
+   }
+ }
+ return [9440,2256]
+}
+
 let isFill=false;function block(poly,h,x,z,apt=false){if(!apt&&(busy(x,z)||poly.some(p=>busy(p.x,p.y))))return
 if(crossesStreet(x,z,2))return
 if((x>railA-45&&x<railB+20&&z>railZ(x)-23&&z<railZ(x)+180&&h>42)||near(x,z)||sea(x,z)||excluded(x,z)||poly.some(v=>excluded(v.x,v.y)||height(v.x,v.y)<1))return
@@ -1922,7 +2054,7 @@ lo=Math.min(lo,v);hi=Math.max(hi,v)}}
 if(lo<1)return
 if(hi-lo>Math.max(14,h*.8))return
 for(let v of poly)occupied.add(cell(v.x,v.y))
-occupied.add(cell(x,z)); audit.blocks++
+occupied.add(cell(x,z)); audit.blocks++;addWall(poly,isFill)
 if(!isFill){ctx.fillStyle='rgba(42,62,68,.2)';ctx.beginPath();poly.forEach(v=>ctx.lineTo(v.x+Math.min(19,h*.44),v.y-h*.24));ctx.fill()}
 let y=Math.max(height(x,z),hi),roof=apt?new T.Color(0xc7cfcc):new T.Color([0xf6efe1,0xe7e6db,0xd8deda,0xc1cdd0,0xe3b69d][Math.floor(rand()*5)]),side=new T.Color(0xece7da)
 let top=poly.map(v=>[v.x,y+h,v.y])
@@ -1960,7 +2092,11 @@ if(cost>=min)continue
 let u=s[2]*Math.sqrt(s[5]),v=s[3]*Math.sqrt(s[5]),sign=(x-p.x)*v-(z-p.z)*u>0?1:-1
 best={...p,s,u:u*sign,v:v*sign};min=cost}
 return best}
-function townBox(x,y,z,w,h,d,c,rot=0){townBoxes.push([x,y,z,w,h,d,c,rot])}
+function townBox(x,y,z,w,h,d,c,rot=0){townBoxes.push([x,y,z,w,h,d,c,rot])
+if(h>=2.4&&w>=1.5&&d>=1.5&&y-h/2<height(x,z)+2.9){
+ const u=Math.cos(rot),v=Math.sin(rot)
+ addWall([[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>new T.Vector2(x+(a*w*u+b*d*v)/2,z+(b*d*u-a*w*v)/2)))
+}}
 for(let [x,z,levels,l,name] of data.homes){
 let p=[]
 for(let i=0;i<l.length;i+=2)p.push(new T.Vector2(l[i],l[i+1]))
@@ -3166,6 +3302,7 @@ const steel=0x364456,porcelain=0xfaf2dc,inkBlue=0x1c5799,verm=0xe95336
 const blocks=inst(new T.BoxGeometry(),1600,new T.MeshLambertMaterial(),stationGroup)
 blocks.count=0
 function stationBox(x,y,z,w,h,d,c){
+if(h>2.5&&w>3&&d>2&&y-h/2<3)addWall([[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>new T.Vector2(...railXY(x+a*w/2,z+b*d/2))))
 stamp(blocks,blocks.count,x,y,z,w,h,d)
 blocks.setColorAt(blocks.count++,new T.Color(c))}
 stationBox(0,.06,0,405,.12,6,0x7b7b78)
@@ -3632,24 +3769,36 @@ const hero={player:true,still:true,phase:0,speed:2,h:1.12,coat:new T.Color(0xf66
 const halo=new T.Mesh(new T.RingGeometry(.73,.86,40),new T.MeshBasicMaterial({color:0xfff7ac,side:T.DoubleSide}))
 halo.rotation.x=-Math.PI/2;halo.visible=false;scene.add(halo)
 function say(msg){lastMessage=msg;until=performance.now()+2350}
-function enterPlay(n){
+function enterPlay(n,at){
+if(driver)$('park').click()
+document.body.classList.toggle('roaming',n===3)
 releaseLine();endRide();flight=null;held.clear();ctl.enabled=false
 if(!urban.visible)$('buildings').click()
 if(!n&&season!==0)landscape(0)
 document.body.classList.add('playing');$('zone').selectedIndex=n
 game={n,x:[77.38,5,0][n],z:[-17.2,7,56][n],t:performance.now()/1000,dx:0,dz:-1}
+if(n===3){
+ const [x,z]=openGround(...(at||[ctl.target.x,ctl.target.z]))
+ Object.assign(game,{x,z})
+}
 halo.visible=true;focus.set(1e5,1e5,1e5);until=0;playTick(game.t)
 }
-$('play').onclick=()=>enterPlay(({13:1,3:2,15:2})[$('place').value]||0)
+$('play').onclick=()=>enterPlay(3)
 $('zone').onchange=e=>{enterPlay(e.target.selectedIndex);e.target.blur()}
 $('leavePlay').onclick=()=>{
 if(!game)return
+if(game.n===3){
+ let {x,y,z}=game;game=null;held.clear();halo.visible=false
+ document.body.classList.remove('playing','roaming');ctl.enabled=true
+ ctl.target.set(x,y,z);cam.position.set(x,y+130,z+100);ctl.update();return
+}
 releaseLine();let v=[12,13,15][game.n];game=null;halo.visible=false;held.clear();ctl.enabled=true;document.body.classList.remove('playing');$('place').value=v;visit(v)}
 function stampTrip(n,msg){
 if(!(marks&1<<n)){marks|=1<<n;cash+=1000;msg+=' · '+(marks===7?'세 곳 완주! ':'')+'+1,000원'}
 say(msg)}
 function offer(){
 let {n,x,z}=game
+if(n===3)return ['자유 걷기','WASD · 방향키로 이동  /  위 메뉴에서 명소 체험',-1]
 if(n===1)return Math.abs(x-5)<5&&z<9?['경화역 기념 승차권 받기','승강장 · 기관차 앞',1]:['기관차 앞으로 이동',Math.abs(x-5)<5?'앞으로 ↑':x<5?'오른쪽으로 →':'왼쪽으로 ←',-1]
 if(n===2)return Math.abs(x)<6&&z<60?['기념사진 저장','솔라타워 정문 · 포토존',2]:['정문으로 이동',Math.abs(x)<6?'앞으로 ↑':x<0?'오른쪽으로 →':'왼쪽으로 ←',-1]
 if(queue){
@@ -3686,7 +3835,16 @@ function playTick(t){
 let g=game,{n}=g,dt=Math.min(.21,t-g.t);g.t=t
 let dx=held.has('d')-held.has('a'),dz=held.has('s')-held.has('w'),l=Math.hypot(dx,dz)
 hero.moving=!!l
-if(queue||g.exitX!=null)followLine(g,t,dt);else if(l){g.dx=dx/l;g.dz=dz/l
+if(n===3){
+ if(l){
+  g.dx=dx/l;g.dz=dz/l
+  for(let left=dt*9;left>0;left-=.28){
+   let step=Math.min(.28,left)
+   if(passable(g.x+g.dx*step,g.z))g.x+=g.dx*step
+   if(passable(g.x,g.z+g.dz*step))g.z+=g.dz*step
+  }
+ }
+}else if(queue||g.exitX!=null)followLine(g,t,dt);else if(l){g.dx=dx/l;g.dz=dz/l
 let bound=T.MathUtils.clamp,x=bound(g.x+7*dt*g.dx,[38,-85,-25][n],[346,30,25][n]),z=bound(g.z+7*dt*g.dz,[-26,4.6,52][n],[-12,11,63][n])
 if(!n){
 let free=(a,b)=>b>=-19.8||!sales.some(o=>Math.abs(o.s-a)<1.04)
@@ -3695,12 +3853,16 @@ if(free(g.x,z))g.z=z
 let o=sales.find(o=>Math.abs(o.s-g.x)<1.14)
 if(o&&g.z>=-19.8&&g.z<=-18.1&&dz<0)joinLine(o)
 }else{g.x=x;g.z=n===2?Math.min(z,Math.sqrt(64**2-x*x)):z}}
-let pos=n===0?marketPoint:n===1?railXY:(a,b)=>[solar.x+a,solar.z+b]
+let pos=n===3?((x,z)=>[x,z]):n===0?marketPoint:n===1?railXY:(a,b)=>[solar.x+a,solar.z+b]
 let [x,z]=pos(g.x,g.z),[a,b]=pos(g.x+g.dx,g.z+g.dz),[cx,cz]=pos(g.x+(queue?4:0),g.z+(n===0?11:16))
-g.y=n===0?height(x,z):n===1?gy+.1:solar.y+6
+g.y=n===0||n===3?height(x,z):n===1?gy+.1:solar.y+6
 Object.assign(hero,{a:x,b:z,u:a-x,v:b-z,holding:item})
 halo.position.set(x,g.y+.075,z)
-cam.position.set(cx,g.y+(n===0?6.7:6),cz)
+if(n===3){
+ let back=1
+ while(back<14&&passable(x,z+back))back+=.5
+ cam.position.set(x,Math.max(g.y+6+back*.27,height(x,z+back)+4),z+back-.65)
+}else cam.position.set(cx,g.y+(n===0?6.7:6),cz)
 ctl.target.set(x,g.y+(n===0?2.45:3.6),z);cam.lookAt(ctl.target)
 $('cancelLine').hidden=!queue
 let [title,msg,action]=offer()
@@ -4186,6 +4348,449 @@ $('airCat').textContent=live?(bell.textContent.includes('미리보기')?'미리�
 $('airGo').textContent=index===2&&!live?'타종 미리보기 ↗':'현장 둘러보기 ↗'}
 }})()
 
+// One game connection per guest. Each mode elects a temporary listing peer
+// by claiming a fixed signalling ID. The directory never receives game traffic.
+const multiplayer=(()=>{
+ const ui=id=>$('mp'+id), on=(id,fn)=>ui(id).onclick=fn
+ const show=(id,yes=true)=>ui(id).hidden=!yes, label=(id,s)=>ui(id).textContent=s
+ const clean=(s,n)=>typeof s==='string'?s.replace(/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g,'').trim().slice(0,n):''
+ const read=k=>{try{return localStorage.getItem('jh.'+k)}catch{}}
+ function save(k,v){try{if(v)localStorage.setItem('jh.'+k,v);else localStorage.removeItem('jh.'+k)}catch{}}
+ const deviceIds=new Map()
+ const uid=()=>crypto.randomUUID().replaceAll('-','')
+ let toastTime
+ function toast(s){label('Toast',s);show('Toast');clearTimeout(toastTime);toastTime=setTimeout(()=>show('Toast',false),3600)}
+ const fail=s=>label('Error',s), full='인원 제한을 초과했습니다'
+ let mode='general',peer,leader,directory,room,hostLink,attempt,selected,myId='',busy=false
+ let people=new Map(),clients=new Map(),positions=new Map(),banned=new Set()
+ const prefix=()=> 'jh-spring-v2-'+mode+'-', isClass=()=>mode==='school'
+ const teacher=()=>room?.owner&&isClass(), limit=()=>isClass()?50:100
+ const validCap=n=>Number.isInteger(n)&&n>=2&&n<=limit()
+ const codeOf=id=>id.slice(prefix().length)
+ const nickname=()=>clean(ui('Name').value,16)
+ ui('Name').value=read('nickname')||''
+ ui('Keep').checked=!!ui('Name').value
+ ui('Keep').onchange=()=>save('nickname',ui('Keep').checked?nickname():'')
+ function remember(){save('nickname',ui('Keep').checked?nickname():'')}
+ function send(c,m){
+  if(!c?.open)return
+  try{c.send(m)}catch{c.close()}
+ }
+ function all(m){for(const c of clients.values())send(c,m)}
+ function close(c,msg){
+  if(!c)return
+  if(msg)send(c,{t:'reject',msg})
+  setTimeout(()=>c.close(),msg?350:0)
+ }
+ function entry(parent,txt,action,caption){
+  const el=document.createElement(action&&!caption?'button':'div')
+  el.textContent=txt
+  if(caption){
+   const b=document.createElement('button');b.textContent=caption;b.onclick=action
+   el.append(' ',b)
+  }else if(action)el.onclick=action
+  parent.append(el)
+ }
+ function roster(){
+  const status=people.size+' / '+room.cap+'명'
+  label('Menu','참여자 '+status);label('Class',room.name);label('WaitCode','학급 코드　'+room.code)
+  label('Info',room.name+' · '+room.code+' · '+status);label('Count','학급 대기실　'+status)
+  label('Exit',room.owner?'방 종료':'방 나가기')
+  show('Start',teacher());show('Waiting',!teacher());show('Teacher',teacher())
+  label('Lock',room.muted?'전체 채팅 해제':'전체 채팅 잠금')
+  label('Late',room.late?'지각생 입장 잠금':'지각생 입장 허용')
+  ui('Text').disabled=ui('Send').disabled=room.muted&&!room.owner
+  ui('Text').placeholder=ui('Text').disabled?'선생님이 채팅을 잠갔어요':'채팅 열기'
+  const list=ui(room.started?'Members':'Roster');list.replaceChildren()
+  for(const [id,name] of people){
+   const kick=room.owner&&id!==myId
+   entry(list,(id===room.id?(isClass()?'선생님 · ':'방장 · '):'')+name+(id===myId?' (나)':''),
+    kick?()=>{
+     const c=clients.get(id)
+     if(!c||!confirm(name+' 님을 추방하고 재입장을 차단할까요?'))return
+     banned.add(c.keyId);banned.add(id)
+     drop(c);close(c,'방장이 추방했습니다.')
+    }:null,kick?'추방':null)
+  }
+  if(!ui('Confirm').hidden)missing()
+ }
+ function screen(){
+  const waiting=room&&!room.started
+  show('Lobby',!room);show('Wait',!!waiting);show('Gate',!!waiting||!room)
+  show('Tools',room?.started===true);show('Chat',room?.started===true)
+  if(room)roster()
+ }
+ function reset(msg=''){
+  const prev=peer,oldLeader=leader
+  peer=leader=directory=hostLink=attempt=room=null;busy=false;myId=''
+  clients.clear();people.clear();positions.clear();banned.clear()
+  prev?.destroy();oldLeader?.destroy()
+  for(const id of ['People','Confirm','Settings','Toast'])show(id,false)
+  ui('Log').replaceChildren();ui('Text').value='';ui('Code').value=''
+  label('Menu','서버 입장');back();screen();fail(msg)
+  for(const id of actors.keys())removeActor(id)
+  if(game){releaseLine();$('leavePlay').click()}
+  if(driver)$('park').click()
+  endRide();held.clear();steerKeys.clear()
+ }
+ function exit(msg=''){reset(msg);connect()}
+ function leave(){
+  if(room?.owner&&people.size>1&&!confirm('모든 참여자의 연결을 종료할까요?'))return
+  exit()
+ }
+ on('WaitExit',leave);on('Exit',leave)
+ on('Solo',()=>{reset();show('Gate',false);show('Tools')})
+ on('Menu',()=>{if(!room)return exit();show('People',ui('People').hidden)})
+ on('Gear',()=>{
+  ui('Alias').value=nickname();ui('Save').checked=ui('Keep').checked;show('Settings');ui('Alias').focus()
+ })
+ on('Close',()=>show('Settings',false))
+ ui('Edit').onsubmit=e=>{
+  e.preventDefault()
+  const n=clean(ui('Alias').value,16)
+  if(!n)return toast('닉네임을 입력하세요.')
+  ui('Name').value=n;ui('Keep').checked=ui('Save').checked;remember();show('Settings',false)
+  if(room?.owner){people.set(myId,n);publish()}else send(hostLink,{t:'rename',name:n})
+ }
+ window.addEventListener('keydown',e=>{
+  if(ui('').contains(e.target)&&e.target.matches('input,button')||!ui('Gate').hidden||!ui('Settings').hidden||!ui('Confirm').hidden){
+   if(e.key==='Escape'&&e.target===ui('Text'))e.target.blur()
+   if(e.target.matches('input')||!ui('Gate').hidden||!ui('Settings').hidden||e.key==='Enter'||e.key===' ')e.stopImmediatePropagation()
+  }
+ },true)
+ ui('').addEventListener('focusin',()=>{held.clear();steerKeys.clear()})
+ function listing(){
+  return {name:room.name,cap:room.cap,count:people.size,locked:isClass()&&room.started&&!room.late,password:!!room.password}
+ }
+ function listRooms(rows){
+  if(room||!Array.isArray(rows))return
+  const box=ui('Rooms');box.replaceChildren()
+  for(const r of rows.slice(0,150)){
+   if(!r||typeof r.id!=='string'||!r.id.startsWith(prefix())||!validCap(r.cap)||!Number.isInteger(r.count))continue
+   entry(box,clean(r.name,32)+' · '+r.count+'/'+r.cap+(r.locked?' · 입장 잠김':r.password?' · 비밀번호':' · 공개'),()=>form(r))
+  }
+  if(!box.children.length)box.textContent='아직 열린 방이 없어요. 첫 방을 만들어 보세요.'
+ }
+ function elect(){
+  if(leader||!room?.owner||!peer?.open)return
+  const p=leader=new Peer(prefix()+'directory')
+  const subscribers=new Set(),ads=new Map()
+  function announce(){for(const c of subscribers)send(c,[...ads.values()])}
+  p.on('connection',c=>{
+   if(!c.peer.startsWith(prefix())||subscribers.size>=400)return c.close()
+   c.on('open',()=>{subscribers.add(c);send(c,[...ads.values()])})
+   c.on('data',r=>{
+    if(!r||!validCap(r.cap)||!Number.isInteger(r.count)||r.count<1||r.count>r.cap)return
+    ads.set(c,{id:c.peer,name:clean(r.name,32),cap:r.cap,count:r.count,password:!!r.password,locked:!!r.locked})
+    announce()
+   })
+   c.on('close',()=>{subscribers.delete(c);if(ads.delete(c))announce()})
+  })
+  p.on('open',()=>{if(leader===p)lookup(true)})
+  function retire(){if(leader===p){leader=null;p.destroy()}}
+  p.on('error',e=>{if(['unavailable-id','network','server-error','socket-closed'].includes(e.type))retire()})
+  p.on('disconnected',retire)
+ }
+ let nextLookup=0
+ function lookup(force=false){
+  if(!peer?.open||room&&!room.owner||directory?.open&&!force)return
+  if(!force&&Date.now()<nextLookup)return
+  nextLookup=Date.now()+8500
+  const old=directory
+  const c=directory=peer.connect(prefix()+'directory',{reliable:true})
+  old?.close()
+  if(!c)return
+  c.on('open',()=>{if(directory!==c)return c.close();if(room?.owner)send(c,listing())})
+  c.on('data',rows=>{if(directory===c)listRooms(rows)})
+  c.on('close',()=>{if(directory===c){directory=null;if(!room)label('Rooms','목록에 다시 연결 중…')}})
+  setTimeout(()=>{if(directory===c&&!c.open){c.close();elect()}},6500)
+ }
+ setInterval(()=>{if(peer?.open&&!directory?.open)lookup()},2000)
+ function connect(){
+  label('Rooms','방 목록을 찾는 중…')
+  if(!window.Peer){label('Rooms','연결 모듈 준비 중…');if(!script.isConnected)document.head.append(script);return}
+  const p=peer=new Peer(prefix()+uid().slice(0,12))
+  p.on('open',id=>{if(p===peer){myId=id||p.id;nextLookup=0;lookup()}})
+  p.on('connection',c=>{if(p===peer&&room?.owner)accept(c);else c.close()})
+  p.on('error',e=>{
+   if(peer!==p)return
+   if(e.type==='peer-unavailable'){
+    if(String(e.message).includes(prefix()+'directory')){
+     if(!room)listRooms([])
+     else if(room.owner)elect()
+    }else if(attempt)abort('방을 찾을 수 없어요. 코드와 서버 종류를 확인하세요.')
+   }else if(!p.open&&!room)label('Rooms','연결에 실패했어요. 새로고침하거나 혼자 둘러보세요.')
+  })
+  p.on('disconnected',()=>{if(p===peer)setTimeout(()=>{if(peer===p&&p.disconnected&&!p.destroyed)p.reconnect()},2500)})
+ }
+ function publish(){
+  roster()
+  all({t:'room',name:room.name,cap:room.cap,started:room.started,late:room.late,muted:room.muted,people:[...people]})
+  send(directory,listing())
+ }
+ function back(){
+  selected=null;show('Browse');show('Form',false);ui('Password').value='';fail('')
+ }
+ function form(r){
+  if(busy)return
+  selected=r;show('Browse',false);show('Form');show('New',!r)
+  label('Heading',r?clean(r.name,32)+' 입장':isClass()?'학급 만들기':'일반 방 만들기')
+  label('Caption',isClass()?'학급 이름':'방 이름')
+  ui('Room').required=ui('Cap').required=!r;ui('Cap').disabled=!!r
+  ui('Password').required=isClass()||!!r?.password
+  ui('Password').placeholder=ui('Password').required?'필수 입력':'공개방은 비워 두세요'
+  label('Submit',r?'입장':isClass()?'대기실 열기':'바로 시작')
+  fail('');ui(r?'Password':'Room').focus()
+ }
+ function tab(m){
+  if(mode===m)return
+  reset();mode=m
+  ui('School').setAttribute('aria-pressed',isClass());ui('Public').setAttribute('aria-pressed',!isClass())
+  label('Title',isClass()?'열린 학급':'열린 일반 방');label('Create',isClass()?'학급 만들기':'일반 방 만들기')
+  ui('Cap').max=limit();ui('Cap').value=isClass()?30:12;ui('Room').value=''
+  connect()
+ }
+ on('School',()=>tab('school'));on('Public',()=>tab('general'))
+ on('Create',()=>form(null));on('Back',()=>{abort('');back()})
+ on('Refresh',()=>{if(peer?.open)lookup(true);else{peer?.destroy();connect()}})
+ on('ByCode',()=>{
+  const code=ui('Code').value.trim().toLowerCase()
+  if(!/^[0-9a-f]{12}$/.test(code))return fail('12자리 방 코드를 입력하세요.')
+  form({id:prefix()+code,name:code})
+ })
+ function abort(msg){const c=attempt;attempt=null;busy=false;c?.close();fail(msg)}
+ ui('Form').onsubmit=e=>{
+  e.preventDefault()
+  if(busy||room)return
+  if(!nickname())return fail('닉네임을 입력하세요.')
+  if(!peer?.open)return fail('네트워크 연결을 확인한 후 다시 시도하세요.')
+  const password=ui('Password').value,name=clean(ui('Room').value,32),cap=Number(ui('Cap').value)
+  if(isClass()&&!password.trim())return fail('교육용 서버는 비밀번호가 필수입니다.')
+  if(password.length>64)return fail('비밀번호는 64자까지 가능합니다.')
+  remember()
+  if(!selected){
+   if(!validCap(cap))return fail(full)
+   if(!name)return fail('방 이름을 입력하세요.')
+   room={owner:true,id:myId,code:codeOf(myId),name,cap,password,started:!isClass(),late:false,muted:false}
+   people.set(myId,nickname());back();screen();publish()
+   if(!directory?.open)elect()
+   return
+  }
+  if(!selected.id.startsWith(prefix())||selected.id===myId)return fail('올바른 방을 선택하세요.')
+  const key='device.'+selected.id,device=deviceIds.get(key)||read(key)||uid()
+  deviceIds.set(key,device)
+  save(key,device)
+  const c=attempt=peer.connect(selected.id,{reliable:true})
+  if(!c)return fail('연결할 수 없습니다.')
+  busy=true;fail('방장에게 연결 중…')
+  c.on('open',()=>send(c,{t:'join',mode,name:nickname(),password,device}))
+  c.on('data',m=>{if(c===attempt||c===hostLink)receive(c,m)})
+  c.on('close',()=>{if(c===attempt)abort('입장하지 못했습니다.');else if(c===hostLink)exit('방장과의 연결이 종료됐습니다.')})
+  c.on('error',()=>{if(c===attempt)abort('연결에 실패했습니다.')})
+  setTimeout(()=>{if(c===attempt)abort('응답이 없어요. 네트워크와 방 코드를 확인하세요.')},16000)
+ }
+ function drop(c){
+  if(clients.get(c.peer)!==c)return
+  clients.delete(c.peer);people.delete(c.peer);positions.delete(c.peer);publish()
+ }
+ function accept(c){
+  let ended=false,lastChat=0,lastMove=0,lastRename=0
+  const refuse=s=>{ended=true;close(c,s)}
+  const crowded=()=>!validCap(room.cap)||people.size>=room.cap||people.size>=limit()
+  c.on('open',()=>{
+   if(!room?.owner||!c.peer.startsWith(prefix()))return refuse('서버 종류가 다릅니다.')
+   if(crowded())return refuse(full)
+  })
+  setTimeout(()=>{if(clients.get(c.peer)!==c)c.close()},12000)
+  c.on('close',()=>drop(c));c.on('error',()=>{drop(c);c.close()})
+  c.on('data',m=>{
+   if(ended||!room?.owner||!m||typeof m!=='object')return
+   const id=c.peer,now=Date.now()
+   if(clients.get(id)!==c){
+    if(!c.open||m.t!=='join'||m.mode!==mode||!id.startsWith(prefix()))return refuse('잘못된 입장 요청입니다.')
+    if(crowded())return refuse(full)
+    if(isClass()&&room.started&&!room.late)return refuse('수업이 시작되어 입장이 잠겼습니다.')
+    if(typeof m.device!=='string'||!/^[a-f0-9]{32}$/.test(m.device)||banned.has(m.device)||banned.has(id))return refuse('재입장이 차단되었습니다.')
+    if(m.password!==room.password)return refuse('비밀번호가 일치하지 않습니다.')
+    const n=clean(m.name,16)
+    if(!n||people.has(id))return refuse('입장 정보를 확인하세요.')
+    c.keyId=m.device;clients.set(id,c);people.set(id,n);lastFull=-10;publish();return
+   }
+   if(m.t==='rename'&&now-lastRename>500&&clean(m.name,16)){
+    lastRename=now;people.set(id,clean(m.name,16));publish()
+   }
+   if(!room.started)return
+   if(m.t==='move'&&now-lastMove>=65&&validPose(m.p)){lastMove=now;positions.set(id,m.p)}
+   if(m.t==='chat'&&!room.muted&&now-lastChat>550){lastChat=now;chat(id,m.text)}
+  })
+ }
+ function receive(c,m){
+  if(!m||typeof m!=='object')return
+  if(m.t==='reject'){
+   const msg=clean(m.msg,90)||'입장이 거절됐습니다.'
+   return c===attempt?abort(msg):exit(msg)
+  }
+  if(m.t==='room'){
+   if(!validCap(m.cap)||!Array.isArray(m.people)||m.people.length>m.cap||
+    !m.people.every(v=>Array.isArray(v)&&typeof v[0]==='string'&&v[0].startsWith(prefix())&&clean(v[1],16)))return
+   const next=new Map(m.people.map(([k,v])=>[k,clean(v,16)]))
+   if(!next.has(myId)||!next.has(c.peer))return
+   if(c===attempt){
+    attempt=null;hostLink=c;busy=false;const old=directory;directory=null;old?.close();back()
+   }
+   people=next
+   room={owner:false,id:c.peer,code:codeOf(c.peer),cap:m.cap,name:clean(m.name,32),started:!isClass()||!!m.started,muted:isClass()&&!!m.muted}
+   screen();return
+  }
+  if(!room?.started||hostLink!==c)return
+  if(m.t==='chat'&&people.has(m.id))chat(m.id,m.text)
+  if(m.t==='poses'&&Array.isArray(m.rows)){
+   for(const row of m.rows.slice(0,limit())){
+    if(Array.isArray(row)&&people.has(row[0])&&row[0]!==myId&&validPose(row[1]))positions.set(row[0],row[1])
+   }
+  }
+  if(isClass()&&m.t==='call'&&validPose(m.p)){
+   if($('ticket').open)$('ticket').close()
+   if(document.body.classList.contains('onAir'))$('airExit')?.click()
+   enterPlay(3,[m.p[0],m.p[2]]);toast('선생님 근처로 이동했어요.')
+  }
+ }
+ function missing(){
+  const gap=room.cap-people.size
+  label('Missing',gap?'현재 설정된 인원보다 '+gap+'명이 누락되었습니다. 이대로 계속할까요?':'모두 모였습니다. 수업을 시작할까요?')
+ }
+ function start(){
+  if(!teacher())return
+  room.started=true;show('Confirm',false);screen();publish()
+ }
+ on('Start',()=>{if(!teacher())return;if(people.size===room.cap)return start();missing();show('Confirm')})
+ on('Go',start);on('Cancel',()=>show('Confirm',false))
+ on('Late',()=>{if(teacher()){room.late=!room.late;publish()}})
+ on('Lock',()=>{if(teacher()){room.muted=!room.muted;publish()}})
+ on('Call',()=>{if(teacher()){all({t:'call',p:pose()});toast('학생들에게 소집 요청을 보냈어요.')}})
+ function chat(id,text){
+  text=clean(text,120);if(!text||!people.has(id))return
+  if(room.owner)all({t:'chat',id,text})
+  const box=ui('Log');entry(box,people.get(id)+'　'+text)
+  if(box.children.length>80)box.firstChild.remove()
+  box.scrollTop=box.scrollHeight
+  const a=actor(id);a.bubble.textContent=text;a.until=performance.now()+4000
+ }
+ ui('Talk').onsubmit=e=>{
+  e.preventDefault()
+  if(!room?.started||room.muted&&!room.owner)return
+  const text=clean(ui('Text').value,120);if(!text)return
+  if(room.owner)chat(myId,text);else send(hostLink,{t:'chat',text})
+  ui('Text').value='';ui('Text').focus()
+ }
+ // x, altitude, z, heading around Y, mode (map, foot, car, bus, rail, ship)
+ function pose(){
+  if(driver)return [driver.x,driver.y,driver.z,Math.PI/2-driver.yaw,2]
+  if(game)return [hero.a,game.y,hero.b,Math.atan2(hero.u,hero.v),1]
+  if(ride){
+   const o=ride.obj
+   if(o.position)return [...o.position.toArray(),o.rotation.y,ride.type==='mono'?4:5]
+   return [o.x,o.y,o.z,Math.atan2(o.u,o.v),3]
+  }
+  return [...ctl.target.toArray(),ctl.getAzimuthalAngle(),0]
+ }
+ function validPose(p){
+  return Array.isArray(p)&&p.length===5&&p.every(Number.isFinite)&&p[0]>=-W&&p[0]<=2*W&&Math.abs(p[1])<5000&&p[2]>=-H&&p[2]<=2*H&&Math.abs(p[3])<1e6&&Number.isInteger(p[4])&&p[4]>=0&&p[4]<=5
+ }
+ const actors=new Map(),cube=new T.BoxGeometry(),materials=new Map()
+ function actor(id){
+  if(actors.has(id))return actors.get(id)
+  const tag=document.createElement('div'),bubble=document.createElement('div'),name=document.createElement('b')
+  tag.className='tag3';tag.append(bubble,name);ui('').append(tag)
+  const group=new T.Group();scene.add(group)
+  const a={tag,bubble,name,group,until:0,kind:-1};actors.set(id,a);return a
+ }
+ function removeActor(id){
+  const a=actors.get(id);a.tag.remove();scene.remove(a.group);actors.delete(id)
+ }
+ function model(a,kind){
+  const g=a.group;g.clear();a.kind=kind
+  function part(x,y,z,w,h,d,color){
+   if(!materials.has(color))materials.set(color,new T.MeshLambertMaterial({color}))
+   const mesh=new T.Mesh(cube,materials.get(color))
+   mesh.position.set(x,y,z);mesh.scale.set(w,h,d);g.add(mesh);return mesh
+  }
+  const ink=0x16435b,cream=0xfff8e8
+  if(kind<2){
+   part(0,1.52,0,.98,1.25,.64,0x119989);part(0,2.48,0,.8,.82,.78,0xffc99b)
+   part(0,2.95,.08,1,.23,1,0xffbd4d);part(0,2.53,.4,.56,.13,.06,ink)
+   a.legs=[-1,1].map(s=>part(.26*s,.51,0,.4,1,.45,ink))
+  }else{
+   const d=[0,0,5,9,11,14][kind],w=kind===5?5:2.65
+   part(0,.86,0,w,1.35,d,[0,0,0xf06a44,0x2377af,0x1c938c,ink][kind])
+   part(0,1.99,-.25,w*.9,1.12,d*.68,cream);part(0,2.02,d*.34-.23,w*.81,.72,.12,ink)
+   for(const s of [-1,1]){
+    part(s*w*.33,1,d*.5,.45,.28,.13,cream)
+    if(kind<5)for(const end of [-1,1])part(s*w*.47,.46,end*d*.32,.34,.89,.92,ink)
+   }
+  }
+ }
+ const projected=new V(),targetPos=new V()
+ let last=0,sent=0,lastFull=0
+ const previous=new Map()
+ function delta(rows,now){
+  const fullFrame=now-lastFull>=2
+  if(fullFrame){lastFull=now;previous.clear()}
+  const changes=[]
+  for(const [id,p] of rows){
+   const old=previous.get(id)
+   if(!old||p.some((v,i)=>Math.abs(v-old[i])>.001)){
+    changes.push([id,p]);previous.set(id,p)
+   }
+  }
+  return changes
+ }
+ function frame(now){
+  if(!room?.started)return
+  const dt=Math.max(0,now-last);last=now
+  const p=pose()
+  positions.set(myId,p)
+  if(now-sent>.125){
+   sent=now
+   if(room.owner){
+    const rows=delta(positions,now)
+    if(rows.length)for(const c of clients.values())if(!(c.dataChannel?.bufferedAmount>65536))send(c,{t:'poses',rows})
+   }else send(hostLink,{t:'move',p})
+  }
+  cam.updateMatrixWorld()
+  for(const id of actors.keys())if(!people.has(id))removeActor(id)
+  for(const [id,v] of positions){
+   if(!people.has(id)){positions.delete(id);continue}
+   const a=actor(id),g=a.group,k=v[4],self=id===myId
+   targetPos.set(v[0],v[1],v[2])
+   const dist=g.position.distanceTo(targetPos)
+   if(self||a.kind<0||dist>65)g.position.copy(targetPos)
+   const alpha=1-Math.exp(-dt*13)
+   g.position.lerp(targetPos,alpha)
+   g.rotation.y+=Math.atan2(Math.sin(v[3]-g.rotation.y),Math.cos(v[3]-g.rotation.y))*alpha
+   if(!self&&a.kind!==k)model(a,k)
+   if(!self&&k===1)a.legs.forEach((l,i)=>l.rotation.x=dist>.08?Math.sin(now*13+i*Math.PI)*.52:0)
+   g.visible=!self&&cam.position.distanceTo(g.position)<1300
+   if(a.until&&performance.now()>=a.until){a.until=0;a.bubble.textContent=''}
+   projected.copy(g.position);projected.y+=k<2?3.8:4.5;projected.project(cam)
+   a.tag.hidden=(self&&!a.until)||Math.abs(projected.z)>1||Math.abs(projected.x)>1||Math.abs(projected.y)>1
+   if(a.tag.hidden)continue
+   const title=people.get(id)+' · '+['지도','걷기','운전','버스','모노레일','선박'][k]
+   if(a.name.textContent!==title)a.name.textContent=title
+   a.tag.style.left=(projected.x+1)*50+'%';a.tag.style.top=(1-projected.y)*50+'%'
+  }
+ }
+ const script=document.createElement('script')
+ script.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js'
+ script.onload=()=>{if(!ui('Gate').hidden&&!peer)connect()}
+ script.onerror=()=>{
+  label('Rooms','연결 모듈을 불러오지 못했어요. 혼자 둘러보기는 가능합니다.')
+  ui('Refresh').onclick=()=>location.reload()
+ }
+ document.head.append(script)
+ return frame
+})()
+
 function draw(){
 let now=performance.now()/1000;positionTrain(now);sail(now);drive(now);train.visible=!(ride?.front&&ride.type==='mono');tourBus.visible=ride?.type==='bus'
 if(tourBus.visible){let b=ride.obj;tourBus.position.set(b.x,b.y,b.z);tourBus.rotation.set(-Math.atan2(height(b.x+b.u*7,b.z+b.v*7)-height(b.x-b.u*7,b.z-b.v*7),14),Math.atan2(b.u,b.v),0,'YXZ')}
@@ -4203,7 +4808,7 @@ if(location.hash==='#verify')window.readScene=()=>{
 cam.updateMatrixWorld()
 let project=p=>{let v=p.clone().project(cam);return [(v.x+1)*innerWidth*.5,(1-v.y)*innerHeight*.5,v.z]}
 return {car:driver&&[driver.x,driver.z,driver.speed,driver.yaw,driver.auto],ride:ride?.type,eye:cam.position.toArray(),train:project(train.position.clone().add(new V(0,3,0))),navy:project(fleet[0].vessel.position.clone().add(new V(0,7,0))),buses:traffic.filter(e=>e.bus).map(e=>project(new V(e.x,e.y+3,e.z))).filter(([x,y,z])=>z>0&&z<1&&x>95&&x<innerWidth-95&&y>105&&y<innerHeight-115).sort((a,b)=>a[2]-b[2]),stream:stream?.gain.value,crowd:murmur?.gain.value,state:ac?.state,fire:skyShow.visible}}
-cam.near=Math.max(.36,cam.position.distanceTo(ctl.target)*.007);cam.updateProjectionMatrix();animate(now);broadcast();townTick();renderer.render(scene,cam);if(photoPending){photoPending=false;let link=document.createElement('a');link.download='Jinhae-Solar.png';link.href=canvas3d.toDataURL();link.click()}
+cam.near=Math.max(.36,cam.position.distanceTo(ctl.target)*.007);cam.updateProjectionMatrix();animate(now);broadcast();townTick();multiplayer(now);renderer.render(scene,cam);if(photoPending){photoPending=false;let link=document.createElement('a');link.download='Jinhae-Solar.png';link.href=canvas3d.toDataURL();link.click()}
 if(location.hash==='#verify'&&++frame===6){console.debug('render',JSON.stringify(renderer.info.render))
 console.debug('walkers',walkers.length,facade.length/3,city.attributes.position.count)
 let trackMin=Infinity,trackMax=-Infinity
