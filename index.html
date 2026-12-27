@@ -120,7 +120,17 @@ body[data-light="2"] #weather [data-time][aria-pressed=true]{background:#ffda97;
 <div id="airBar"><div id="airInfo"><span id="airCat"></span><span id="airPlace"></span><span id="airNo"></span></div>
 <div id="airLine"><strong id="airTitle"></strong><button id="airGo">현장 둘러보기 ↗</button></div>
 <div id="airText"></div><div id="airMeter"></div></div></section>
-<style>@media(max-width:530px){#airCtrl{max-width:100%;flex-wrap:wrap;justify-content:space-between}#airCtrl :is(button,select){font-size:11px;padding:8px 5px}#airList{max-width:85px}#airTitle{font-size:17px}#airText{font-size:13px}}</style><div id="find"><input id="queryTown" placeholder="상호 · 학교 · 정류장 검색" aria-label="아파트와 상점 검색" autocomplete="off"><div id="nearbyButtons"><button id="quick0">다이소</button><button id="quick1">학교</button><button id="quick2">학원가</button><button id="quick3">식당</button></div><style>#stopLine{display:flex;gap:4px;margin:0 7px 7px}#stopLine button{background:#087979;color:white;border-radius:7px;padding:8px 2px;font-size:12px;flex:1}#stopLine #stopRide{background:#20445b}#stopRide[hidden]{display:none}</style><div id="stopLine"><button id="stopGo">버스 정류장　›</button><button id="stopRide" hidden>버스 따라가기</button></div><button id="airOpen"><b>JH24</b> 가상 뉴스 보기 <span>▶</span></button><button id="bellTour">진해구청 · 제야의 종</button><div id="matches" hidden></div></div>
+<style>@media(max-width:530px){#airCtrl{max-width:100%;flex-wrap:wrap;justify-content:space-between}#airCtrl :is(button,select){font-size:11px;padding:8px 5px}#airList{max-width:85px}#airTitle{font-size:17px}#airText{font-size:13px}}</style><style>
+.driving #find{display:block;top:98px;z-index:35;width:min(273px,55vw)}
+.driving #find :is(#nearbyButtons,#stopLine,#bellTour,#airOpen){display:none}
+#navGuide{padding:8px 10px;background:#124d4c;color:#fff;line-height:1.6}
+#navGuide strong{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#navTurn{color:#a5ffce;font-size:12px}
+#navStop{float:right;padding:5px;border-radius:8px;background:#fff;color:#13413d}
+.driving #dispatch{top:12px;left:auto;right:194px;transform:none;max-width:34vw;flex-wrap:wrap}
+@media(max-width:1150px){.driving #dispatch{top:210px;right:8px;max-width:40vw}}
+@media(max-width:610px){.driving #find{top:109px;left:6px}.driving #dispatch{top:165px}.driving #matches{max-height:33vh}#navTurn{font-size:10px}}
+</style><div id="find"><div id="navGuide" hidden><button id="navStop">종료</button><strong id="navName"></strong><span id="navTurn"></span></div><input id="queryTown" placeholder="상호 · 학교 · 정류장 검색" aria-label="아파트와 상점 검색" autocomplete="off"><div id="nearbyButtons"><button id="quick0">다이소</button><button id="quick1">학교</button><button id="quick2">학원가</button><button id="quick3">식당</button></div><style>#stopLine{display:flex;gap:4px;margin:0 7px 7px}#stopLine button{background:#087979;color:white;border-radius:7px;padding:8px 2px;font-size:12px;flex:1}#stopLine #stopRide{background:#20445b}#stopRide[hidden]{display:none}</style><div id="stopLine"><button id="stopGo">버스 정류장　›</button><button id="stopRide" hidden>버스 따라가기</button></div><button id="airOpen"><b>JH24</b> 가상 뉴스 보기 <span>▶</span></button><button id="bellTour">진해구청 · 제야의 종</button><div id="matches" hidden></div></div>
 <nav id="trips"><button id="motor">운전하기</button><button id="play">자유 걷기</button><select id="rides" aria-label="탑승 투어"><option value="">탑승 투어</option><option value="mono">모노레일</option><option value="navy">해군 함정</option><option value="bus">시내버스</option></select><button id="angle" hidden>전방</button><button id="leave" hidden>하차</button><button id="sound" aria-pressed="false">소리 켜기</button><button id="fire" title="밤하늘 불꽃놀이">불꽃놀이</button></nav>
 
 <div id="load">진해구 지형을 그리는 중…</div><div id="pins"></div>
@@ -271,6 +281,29 @@ body[data-light="2"] #weather [data-time][aria-pressed=true]{background:#ffda97;
 <select id="stFilter" aria-label="업종 필터" hidden><option value="-1">모든 업종</option><option value="0">카페 · 제과점</option><option value="1">음식점 · 분식</option><option value="2">편의점 · 마트</option><option value="3">약국 · 병원 · 미용실</option><option value="4">일반 상점</option></select>
 <div id="stList"></div><div id="stSum"></div></div></div></div>
 
+<style>
+#dispatch{position:fixed;top:86px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:5px;z-index:27;max-width:94vw;width:max-content;background:#12383ef0;color:#fff7d5;border-radius:14px;padding:5px 7px;box-shadow:0 5px 18px #14312c30;font-size:12px}
+#dispatch strong{padding:0 6px}
+#dispatch button{border:0;font-weight:700;background:#fff6ed;color:#8a4529;border-radius:10px;padding:7px}
+#dispatch #watchPolice{background:#edf6ff;color:#1b4f76}
+#dispatch[hidden],#dispatch button[hidden],.inside #dispatch,.onAir #dispatch{display:none}
+#mpVoice{display:flex;gap:4px;margin-top:5px}
+#mpVoice button{padding:6px;font-size:12px}
+#mpVoice #mpMic{background:#155d58;color:white;touch-action:none;user-select:none;-webkit-touch-callout:none}
+#mpVoice #mpMic[aria-pressed=true]{background:#ad3724}
+#mpVoice #mpMic:disabled{background:#687976}
+@media(min-width:761px) and (max-width:970px){body:not(.playing):not(.driving) #dispatch{top:160px;max-width:45vw}}
+@media(max-width:1200px){#dispatch{top:85px;flex-wrap:wrap;justify-content:center;max-width:60vw}}
+@media(max-width:760px){
+ #dispatch{top:168px;max-width:48vw;left:auto;right:4px;transform:none;font-size:10px;padding:3px}
+ #dispatch button{font-size:10px;padding:5px}
+ .playing #dispatch{top:84px;right:auto;left:6px;max-width:calc(100vw - 130px)}
+ #mpVoice{flex-direction:column}
+ #mpVoice button{font-size:10px;max-width:124px}
+}
+@media(max-height:500px){#dispatch{top:3px;max-width:53vw;left:50%;transform:translateX(-50%)}}
+</style>
+<div id="dispatch" hidden><strong>가상 속보</strong><button id="watchPolice" hidden></button><button id="watchFire" hidden></button></div>
 <div id="mp">
 <div class="shade" id="mpGate" role="dialog" aria-modal="true" aria-label="진해 봄나들이 입장">
 <div class="sheet stack">
@@ -303,13 +336,13 @@ body[data-light="2"] #weather [data-time][aria-pressed=true]{background:#ffda97;
 <div class="shade" id="mpConfirm" hidden><div class="sheet stack" role="alertdialog"><b id="mpMissing"></b><div class="row"><button id="mpCancel">취소</button><button id="mpGo" class="hot">계속하기</button></div></div></div>
 <div class="shade" id="mpSettings" hidden><form class="sheet stack" id="mpEdit"><h2>내 설정</h2><label>닉네임<input id="mpAlias" maxlength="16" required></label><label><input type="checkbox" id="mpSave">닉네임 영구 저장</label><div class="row"><button id="mpClose" type="button">취소</button><button class="hot">저장</button></div></form></div>
 <div id="mpTools" class="row" hidden><button id="mpMenu">서버 입장</button><button class="fit" aria-label="설정" id="mpGear">⚙</button></div>
-<div id="mpPeople" class="stack" hidden><b id="mpInfo"></b><div class="list" id="mpMembers"></div><div id="mpTeacher" class="stack"><button id="mpGrant">학생 전원 체험코인 +5,000원 지급</button><button id="mpCall">학생 전원 내 위치로 소집</button><button id="mpLock"></button><button id="mpLate"></button></div><div id="mpDistrict" hidden class="stack">
+<div id="mpPeople" class="stack" hidden><b id="mpInfo"></b><div class="list" id="mpMembers"></div><div id="mpTeacher" class="stack"><button id="mpMegaphone">확성기 켜기</button><button id="mpSilence">학생 전원 마이크 음소거</button><button id="mpGrant">학생 전원 체험코인 +5,000원 지급</button><button id="mpCall">학생 전원 내 위치로 소집</button><button id="mpLock"></button><button id="mpLate"></button></div><div id="mpDistrict" hidden class="stack">
 <b>구역 연산</b>
 <label id="mpAssistOption"><input type="checkbox" id="mpAssist">내 기기로 주변 이동 연산 돕기</label>
 <div class="hint" id="mpWork"></div><div class="hint" id="mpAssignments" style="overflow-wrap:anywhere"></div>
 <div class="hint">참여 시 차량과 보행자의 이동을 나눠 계산해요. 배터리와 데이터 사용량이 늘 수 있으며 언제든 해제할 수 있어요.</div>
 </div><button class="danger" id="mpExit">방 나가기</button></div>
-<div id="mpChat" hidden><div id="mpLog" aria-live="polite"></div><form class="row" id="mpTalk"><input id="mpText" maxlength="120" placeholder="채팅 열기" aria-label="채팅" autocomplete="off"><button id="mpSend" class="hot fit">전송</button></form></div>
+<div id="mpChat" hidden><div id="mpVoice" hidden><button id="mpListen" title="마이크 없이 듣기 · 음성은 방장을 거쳐 전달돼요">음성 듣기</button><button id="mpMic" aria-pressed="false" title="누르고 있는 동안만 방장을 통해 음성 송출">🎙 누르고 말하기 · V</button></div><div id="mpLog" aria-live="polite"></div><form class="row" id="mpTalk"><input id="mpText" maxlength="120" placeholder="채팅 열기" aria-label="채팅" autocomplete="off"><button id="mpSend" class="hot fit">전송</button></form></div>
 <div id="mpToast" role="status" hidden></div>
 </div>
 
@@ -2355,11 +2388,11 @@ function addWall(poly,estimate=false){
   walkCells.get(key).push(wall)
  }
 }
-function passable(x,z){
+function passable(x,z,includeFill=false){
  if(x<2||z<2||x>W-2||z>H-2||sea(x,z)&&!walkDeck(x,z))return false
  if(sites.some((s,i)=>i===2?inHall(x,z):i===1?Math.abs(x-s.x)<44&&Math.abs(z-s.z)<23:Math.hypot(s.x-x,s.z-z)<[45,0,0,51][i]))return false
  for(const {poly,estimate} of walkCells.get(Math.floor(x/40)+1024*Math.floor(z/40))||[]){
-  if(estimate&&!fillGroup.visible)continue
+  if(estimate&&!includeFill&&!fillGroup.visible)continue
   let inside=false
   for(let i=0,j=poly.length-1;i<poly.length;j=i++){
    const a=poly[j],b=poly[i],u=b.x-a.x,v=b.y-a.y
@@ -3549,7 +3582,7 @@ if(shared){
 }else{
  const elapsed=Math.max(0,t-(car.last||t));car.last=t
  if(driver&&car.brake)car.delay=(car.delay||0)+Math.min(.5,elapsed)
- const raw=((t-(car.delay||0))*speed/(12*(l.length-1))+offset)%2,a=bus?busPhase(car,raw,elapsed,t):raw,f=(a>1?2-a:a)*(l.length-1),j=Math.min(l.length-2,Math.floor(f)),b=l[j],c=l[j+1],sgn=a>1?-1:1
+ const raw=((bus?t-(car.delay||0):(multiplayer.district.time??t))*speed/(12*(l.length-1))+offset)%2,a=bus?busPhase(car,raw,elapsed,t):raw,f=(a>1?2-a:a)*(l.length-1),j=Math.min(l.length-2,Math.floor(f)),b=l[j],c=l[j+1],sgn=a>1?-1:1
  u=b[2]*sgn;v=b[3]*sgn;x=T.MathUtils.lerp(b[0],c[0],f-j)-v*3;z=T.MathUtils.lerp(b[1],c[1],f-j)+u*3;upper=b[5]
 }
 let w=bus?4.2:3.1,d=bus?14:6.5,h=bus?2.4:1.6
@@ -4427,6 +4460,7 @@ let value=(b.u*e.u+b.v*e.v)*8-p.d+b.s[4]*.13-(driver.recent.includes(s)?7:0)
 if(value>best){best=value;next=b}}}
 return next||directionOf(e.s,-e.sign,e.sign>0?1:0)}
 function spawnDriver(idx){
+guidance.cancel();cityInput.placeholder='목적지 검색 · 상호, 학교, 주소'
 let [x,z]=[originPoint,[9440,2256],[gx,gz],[6898,1863],[9108,2941],[11494,4651],[12345,9004],[deckX(4240),4240],[11285,4335]][idx]
 let lane=nearestLane(x,z,0,true)
 if(idx===7||idx===8){
@@ -4459,11 +4493,11 @@ if(!b)return
 ;[d.x,d.z]=lanePoint(b);d.yaw=Math.atan2(b.v,b.u);d.speed=d.steer=d.look=0;d.lane=b;setPilot(false);$('resetCar').blur()}
 $('park').onclick=()=>{
 let d=driver;if(!d)return
-driver=null;steerKeys.clear();document.body.classList.remove('driving');cam.fov=39;ctl.enabled=true
+guidance.cancel();cityInput.placeholder='상호 · 학교 · 정류장 검색';driver=null;steerKeys.clear();document.body.classList.remove('driving');cam.fov=39;ctl.enabled=true
 ctl.target.set(d.x,d.y,d.z);cam.position.set(d.x-88*Math.cos(d.yaw),d.y+95,d.z-88*Math.sin(d.yaw));ctl.update();$('place').value=''}
 function takeKey(k){if(driver.auto)setPilot(false);steerKeys.add(k)}
 window.addEventListener('keydown',e=>{
-if(!driver||e.ctrlKey||e.altKey||e.metaKey)return
+if(!driver||e.ctrlKey||e.altKey||e.metaKey||e.target===cityInput)return
 if(e.code==='Escape')return $('park').click()
 if(e.target===$('spawnCar'))return
 let k=driveKeys[e.code]
@@ -4487,11 +4521,12 @@ for(let a=Math.floor(d.x/48)-7;a<=Math.floor(d.x/48)+7;a++)for(let b=Math.floor(
 for(let s of cells[a+b*gridCols]||[]){
 if(seen.has(s))continue;seen.add(s)
 c.beginPath();c.moveTo(s[0],s[1]);c.lineTo(s[0]+s[2],s[1]+s[3]);c.strokeStyle=s[4]>=12?'#93b8bc':'#486976';c.lineWidth=s[4];c.stroke()}
-c.restore();c.beginPath();c.moveTo(165,167);c.lineTo(182,210);c.lineTo(165,202);c.lineTo(148,210);c.closePath();c.fillStyle='#ffc06a';c.fill();c.strokeStyle='#12252e';c.lineWidth=4;c.stroke()
+guidance.update(d,c);c.restore();c.beginPath();c.moveTo(165,167);c.lineTo(182,210);c.lineTo(165,202);c.lineTo(148,210);c.closePath();c.fillStyle='#ffc06a';c.fill();c.strokeStyle='#12252e';c.lineWidth=4;c.stroke()
 }
 function driveStep(d,dt){
 let has=k=>steerKeys.has(k),c=Math.cos(d.yaw),s=Math.sin(d.yaw)
 if(d.auto){
+if(guidance.pilot(d,dt))return
 let e=d.lane
 let target=Math.min(16,7+e.s[4]*.52,6+Math.max(0,e.len-e.d)*.4)
 d.speed+=clampDrive(target-d.speed,-dt*9,dt*5)
@@ -4723,6 +4758,7 @@ const featured=[emphasis[0],townItems.find(o=>o.name==='석동초등학교'),emp
 for(let [i,o]of featured.entries())if(o)$('quick'+i).onclick=()=>locate(o)
 function closeSearch(){matchesPanel.hidden=true;cityInput.blur()}
 function locate(item){
+if(driver){guidance.begin(item);return}
 if(item.store){closeSearch();cityInput.value=item.name;enterPlay(3,item.store.d.front);return}
 let {x,z,roof,model,name,type}=item
 closeSearch();cityInput.value=name;chosen=item;if(type==='교량'){chosen=null;$('place').value='16';visit(16);return}if(type==='공공기관'){chosen=null;visit(2);return}
@@ -4753,6 +4789,200 @@ fly(aim,offset)}
 else if(type==='아파트')fly(new V(x,(height(x,z)+roof)*.5,z),new V(124,184,255).multiplyScalar(Math.max(1,1/cam.aspect)))
 else fly(new V(x,height(x,z)+4,z),new V(16,75,40))}
 localPin.onclick=()=>{chosen=null;cityInput.value=''}
+// Split centerlines at joining road ends. Elevated crossings share nodes only at ramps.
+const guidance=(()=>{
+ let graph,route=null,destination=null,last=0,index=0
+ const panel=$('navGuide'),title=$('navName'),hint=$('navTurn')
+ const length=(a,b)=>Math.hypot(b.x-a.x,b.z-a.z)
+ function build(){
+  const points=new Map(),parts=new Map(),edges=[]
+  function point(x,z,level){
+   const k=x+','+z+','+level
+   if(!points.has(k))points.set(k,{x,z,links:[]})
+   return points.get(k)
+  }
+  function link(a,b,s){
+   const len=length(a,b)
+   if(len<.001)return
+   for(let j=0;j<=len;j+=7){
+    const x=a.x+(b.x-a.x)*j/len,z=a.z+(b.z-a.z)*j/len
+    if(!roadClear(x,z))return
+   }
+   if(!roadClear(b.x,b.z))return
+   edges.push({a,b,s,len});a.links.push({to:b,s,len});b.links.push({to:a,s,len})
+  }
+  for(const s of streetEdges){
+   const a=point(s[0],s[1],s[7]),b=point(s[0]+s[2],s[1]+s[3],s[7])
+   parts.set(s,[{t:0,p:a},{t:1,p:b}])
+  }
+  for(const [s,list] of parts)for(const {p} of list.slice(0,2)){
+   for(const t of streetsAt(p.x,p.z)){
+    if(t===s||!parts.has(t))continue
+    const q=closestLine(t,p.x,p.z)
+    if(q.d>3.45)continue
+    if(s[7]!==t[7]&&gradeZone(p.x,p.z)&&p.z>3860&&p.z<4450)continue
+    if((s.deck||t.deck)&&q.t>.001&&q.t<.999)continue
+    const b=point(q.x,q.z,t[7])
+    if(q.t>0&&q.t<1)parts.get(t).push({t:q.t,p:b})
+    if(p!==b){
+     if(q.d<.001){p.links.push({to:b,s:t,len:0});b.links.push({to:p,s,len:0})}
+     else link(p,b,t)
+    }
+   }
+  }
+  for(const [s,list] of parts){
+   list.sort((a,b)=>a.t-b.t)
+   for(let i=1;i<list.length;i++){
+    const a=list[i-1].p,b=list[i].p,n=Math.ceil(length(a,b)/28)
+    let prev=a
+    for(let j=1;j<=n;j++){
+     const p=j===n?b:{x:a.x+(b.x-a.x)*j/n,z:a.z+(b.z-a.z)*j/n,links:[]}
+     link(prev,p,s);prev=p
+    }
+   }
+  }
+  return edges
+ }
+ function foot(e,p){
+  const {a,b,len}=e,u=(b.x-a.x)/len,v=(b.z-a.z)/len
+  const t=clampDrive((p.x-a.x)*u+(p.z-a.z)*v,0,len)
+  const x=a.x+t*u,z=a.z+t*v
+  return {x,z,t,u,v,d:Math.hypot(x-p.x,z-p.z)}
+ }
+ function search(d,goal){
+  graph??=build()
+  let start,origin,best=Infinity
+  for(const e of graph){
+   if(gradeZone(d.x,d.z)&&!!e.s[7]!==!!d.upper)continue
+   const q=foot(e,d),score=q.d+(e.s===d.lane?.s?0:.6)
+   if(score<best){best=score;start=e;origin=q}
+  }
+  if(!start||best>25)return null
+  const dist=new Map(),heap=[]
+  function offer(node,cost,prev,s){
+   if(dist.get(node)?.cost<=cost)return
+   const entry={node,cost,prev,s}
+   dist.set(node,entry)
+   let i=heap.length
+   while(i&&heap[(i-1)>>1].cost>cost){heap[i]=heap[(i-1)>>1];i=(i-1)>>1}
+   heap[i]=entry
+  }
+  offer(start.a,origin.t,null,start.s);offer(start.b,start.len-origin.t,null,start.s)
+  while(heap.length){
+   const cur=heap[0],tail=heap.pop()
+   if(heap.length){
+    let i=0
+    while(i*2+1<heap.length){
+     let j=i*2+1
+     if(j+1<heap.length&&heap[j+1].cost<heap[j].cost)j++
+     if(heap[j].cost>=tail.cost)break
+     heap[i]=heap[j];i=j
+    }
+    heap[i]=tail
+   }
+   if(dist.get(cur.node)!==cur)continue
+   for(const l of cur.node.links)offer(l.to,cur.cost+l.len,cur,l.s)
+  }
+  let finish,via,edge,score=Infinity
+  for(const e of graph){
+   if(!dist.has(e.a)||e.s[7])continue
+   const q=foot(e,goal)
+   if(q.d>160)continue
+   const a=dist.get(e.a),b=dist.get(e.b),left=a.cost+q.t,right=b.cost+e.len-q.t
+   const total=e===start?Math.abs(q.t-origin.t):Math.min(left,right)
+   const value=q.d+Math.min(22,total*.004)
+   if(value>=score)continue
+   score=value;edge=e;finish=q;via=e===start?null:left<right?a:b
+  }
+  if(!finish)return null
+  const chain=[]
+  for(let p=via;p;p=p.prev)chain.push(p)
+  let a=origin,total=0
+  const steps=[]
+  function add(b,s){
+   const len=length(a,b)
+   if(len>.001){
+    steps.push({a,b,s,len,offset:total,yaw:Math.atan2(b.z-a.z,b.x-a.x)})
+    total+=len
+   }
+   a=b
+  }
+  for(const p of chain.reverse())add(p.node,p.s)
+  add(finish,edge.s)
+  return {steps,total,finish}
+ }
+ function cancel(){
+  route=destination=null;panel.hidden=true;cityInput.value='';closeSearch()
+ }
+ $('navStop').onclick=()=>{if(driver?.auto)setPilot(false);cancel()}
+ function begin(item,reroute=false){
+  closeSearch();steerKeys.clear();destination=item;cityInput.value=''
+  title.textContent=item.name;panel.hidden=false;index=0;last=performance.now()
+  const gate=item.school&&campuses.find(c=>c.name===item.name)?.gate
+  route=search(driver,item.store?.d||gate||item)
+  if(!route){
+   hint.textContent='연결된 도로를 찾지 못했어요'
+   if(driver.auto)setPilot(false)
+   return
+  }
+  if(!route.steps.length||route.total<8)return arrive(driver)
+  hint.textContent=(reroute?'재탐색 · ':'경로 안내 · ')+meters(route.total)
+ }
+ const meters=d=>d>=1000?(d/1000).toFixed(1)+' km':Math.ceil(d)+' m'
+ function arrive(d){
+  hint.textContent='도착 · '+(route.finish.d>12?'입구 방향 도보 약 '+meters(route.finish.d):'목적지 부근')
+  if(d.auto){d.speed=0;setPilot(false)}
+  route=null
+ }
+ function update(d,c){
+  if(!route)return
+  let closest=Infinity,q
+  for(let i=Math.max(0,index-2);i<Math.min(route.steps.length,index+12);i++){
+   const p=foot(route.steps[i],d)
+   if(p.d<closest){closest=p.d;q=p;index=i}
+  }
+  const e=route.steps[index],remaining=route.total-e.offset-q.t
+  if(remaining<6&&closest<10)return arrive(d)
+  if(closest>Math.max(10,e.s[4]*.6)&&performance.now()-last>1400)return begin(destination,true)
+  let dir='↑ 직진',at=remaining
+  if(Math.cos(d.yaw-e.yaw)<-.35)dir='↶ 방향 전환'
+  else for(let j=index+1;j<route.steps.length;j++){
+   const s=route.steps[j],angle=s.yaw-e.yaw
+   if(s.offset-e.offset-q.t>250)break
+   if(s.len<2||Math.cos(angle)>.76)continue
+   at=s.offset-e.offset-q.t;dir=(Math.sin(angle)>0?'↱ 우회전':'↰ 좌회전')+' '+meters(at);break
+  }
+  hint.textContent=dir+' · 남은 거리 '+meters(remaining)
+  c.beginPath();c.moveTo(q.x,q.z)
+  for(let i=index;i<route.steps.length;i++){
+   const k=route.steps[i];c.lineTo(k.b.x,k.b.z)
+   if(k.offset>e.offset+650)break
+  }
+  c.lineWidth=8;c.strokeStyle='#5affca';c.stroke()
+  c.beginPath();c.arc(route.finish.x,route.finish.z,12,0,Math.PI*2);c.fillStyle='#ff9773';c.fill()
+ }
+ function pilot(d,dt){
+  if(!route)return false
+  let e=route.steps[index],p=foot(e,d)
+  while(index<route.steps.length-1&&length(d,e.b)<1.25){e=route.steps[++index];p=foot(e,d)}
+  const remain=route.total-e.offset-p.t
+  if(remain<=4&&p.d<7){arrive(d);return true}
+  const speed=Math.min(16,7+e.s[4]*.45,6+(e.len-p.t)*.6,remain)
+  d.speed+=clampDrive(speed-d.speed,-dt*9,dt*5)
+  if(d.forward<Math.max(4,d.speed*.87))d.speed=Math.min(d.speed,Math.max(0,d.forward*1.25))
+  const x=e.b.x-d.x,z=e.b.z-d.z,h=Math.hypot(x,z),step=Math.min(1,dt*d.speed/Math.max(h,.01))
+  const nx=d.x+x*step,nz=d.z+z*step
+  if(!roadClear(nx,nz)||!onAsphalt(nx,nz,-.5,8)){
+   d.speed=0;setPilot(false);hint.textContent='도로 경계 · 직접 운전으로 복귀';return true
+  }
+  d.x=nx;d.z=nz;d.lane.s=e.s
+  const turn=Math.atan2(Math.sin(e.yaw-d.yaw),Math.cos(e.yaw-d.yaw))
+  d.yaw+=clampDrive(turn*dt*5,-dt*2.2,dt*2.2);d.steer=clampDrive(turn,-1,1)
+  return true
+ }
+ return {begin,cancel,pilot,update,get active(){return !!route}}
+})()
+
 function findTown(){
 let key=cityInput.value.replace(/\s/g,'').toLowerCase()
 let options=townItems.filter(o=>(o.name+o.type+(o.address||'')).replace(/\s/g,'').toLowerCase().includes(key))
@@ -4764,7 +4994,7 @@ let btn=document.createElement('button'),cap=document.createElement('span'),r=ro
 let street=r&&data.names[r.s[6]-1]
 cap.textContent=o.type+(o.address?' · '+o.address:street?' · '+street+' 부근':'')+(o.shared?' · 같은 건물':'')+(o.store?' · 입장 가능':o.type!=='다리'&&o.type!=='교량'&&o.type!=='공공기관'&&o.type!=='아파트'&&!o.model?' · 위치만':'')
 btn.append(cap,document.createTextNode(o.name));btn.onclick=()=>locate(o);matchesPanel.append(btn)}}
-cityInput.oninput=cityInput.onfocus=findTown;cityInput.onfocus=()=>{cityInput.select();findTown()}
+cityInput.addEventListener('focus',()=>steerKeys.clear());cityInput.oninput=cityInput.onfocus=findTown;cityInput.onfocus=()=>{cityInput.select();findTown()}
 cityInput.onclick=()=>{if(matchesPanel.hidden)findTown()}
 cityInput.onkeydown=e=>{if(e.key==='Escape')closeSearch();if(e.key==='Enter'&&!e.isComposing)matchesPanel.querySelector('button')?.click()}
 document.addEventListener('pointerdown',e=>{if(!$('find').contains(e.target))closeSearch()})
@@ -5553,6 +5783,278 @@ const stores=(()=>{
   get inside(){return inside},get current(){return inside?.shop.id||0},get mode(){return mode}}
 })()
 
+function createResponse(raw){
+ const base=2000000,period=108,plans=new Map()
+ const policePoint=data.publicSites.find(p=>p[2]==='경남 진해경찰서')
+ const firePoint=data.extra.find(p=>p[4]==='진해대로 1101')
+ // Route choices depend only on the bundled map and the shared room clock.
+ const network=new Map()
+ function node(x,z){
+  const key=x+','+z
+  if(!network.has(key))network.set(key,{x,z,edges:[]})
+  return network.get(key)
+ }
+ for(const s of streetEdges){
+  const [x,z,u,v,w]=s
+  if(s[7]||s.deck||w<8||x<5000||x>15000||z>6800||z<500)continue
+  const a=node(x,z),b=node(x+u,z+v),d=Math.hypot(u,v)
+  a.edges.push([b,d,s]);b.edges.push([a,d,s])
+ }
+ function tree(x,z){
+  const start=[...network.values()].sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z)).find(a=>a.edges.some(e=>e[2][4]>=12))
+  const root={a:start,d:0},q=[root],seen=new Map([[start,root]])
+  while(q.length){
+   const p=q.shift()
+   if(seen.get(p.a)!==p)continue
+   for(const [a,len,s] of p.a.edges){
+    const d=len+p.d
+    if(d>2200||seen.get(a)?.d<=d)continue
+    const r={a,d,prev:p,s};seen.set(a,r)
+    let l=0,h=q.length
+    while(l<h){let m=(l+h)>>1;if(q[m].d<d)l=m+1;else h=m}
+    q.splice(l,0,r)
+   }
+  }
+  return [...seen.values()]
+ }
+ const patrol=tree(...policePoint),engine=tree(...firePoint)
+ // Add a short driveway on unoccupied land beside each station's connected road node.
+ function garage(tree,fire){
+  const root=tree[0].a
+  for(let dist=16;dist<=38;dist+=3)for(let i=0;i<24;i++){
+   const angle=i*Math.PI/12,u=Math.cos(angle),v=Math.sin(angle)
+   const x=root.x+u*dist,z=root.z+v*dist,y=height(x,z)
+   if(onAsphalt(x,z,6)||!passable(x,z,true))continue
+   let ok=true
+   for(let j=0;j<=dist+7;j+=2)for(const k of [-4,0,4]){
+    const a=root.x+u*j+v*k,b=root.z+v*j-u*k
+    if(!passable(a,b,true)||Math.abs(height(a,b)-y)>2.8)ok=false
+   }
+   if(!ok)continue
+   const g=new T.Group();urban.add(g);g.position.set(x,y,z);g.rotation.y=Math.atan2(-u,-v)
+   const tone=fire?0xc94739:0x296297
+   part(g,0,-.8,0,10,1.6,14,0x879796)
+   for(const side of [-1,1])part(g,4.65*side,2.9,0,.75,7,14,0xece5cf)
+   part(g,0,2.9,-6.6,9.5,7,.7,0x40656d)
+   part(g,0,6.5,0,10.6,.77,14.5,tone)
+   part(g,0,5.9,6.6,10,.52,.76,0xffdf8a)
+   for(let j=1;j<dist-7;j+=2)part(g,0,height(x-u*j,z-v*j)-y+.07,j,7.5,.2,2.1,0x697979)
+   for(const side of [-1,1])part(g,side*2.9,.06,0,.15,.09,12,0xfff5d3)
+   return {x,z,dist}
+  }
+ }
+ const depots=[garage(patrol,false),garage(engine,true)]
+ function fromGarage(path,i){
+  const depot=depots[i]
+  if(depot){
+   for(const p of path)p[2]+=depot.dist
+   path.unshift([depot.x,depot.z,0])
+  }
+  return path
+ }
+
+ const cars=traffic.map((c,i)=>!c.bus&&!c.l.some(p=>p[5])&&c.l.some(([x,z])=>Math.hypot(x-policePoint[0],z-policePoint[1])<1500)?i:-1).filter(i=>i>=0)
+ const sites=[]
+ for(const p of engine){
+  if(p.d<300||p.d>1150)continue
+  const a=p.a,b=p.prev.a,u=(a.x-b.x)/(p.d-p.prev.d),v=(a.z-b.z)/(p.d-p.prev.d)
+  for(const k of [-1,1]){
+   const len=k*(p.s[4]/2+7),x=a.x-v*len,z=a.z+u*len
+   if(onAsphalt(x,z,3)||Math.abs(height(x,z)-height(a.x,a.z))>5||!passable(x,z,true)||campuses.some(c=>Math.hypot(c.field.x-x,c.field.z-z)<90))continue
+   if([[-3,0],[3,0],[0,-3],[0,3]].every(([i,j])=>passable(x+i,z+j,true)))sites.push({p,x,z})
+  }
+ }
+ function build(p){
+  const path=[]
+  for(;p;p=p.prev)path.push([p.a.x,p.a.z,p.d])
+  return path.reverse()
+ }
+ function travel(path,f){
+  const dist=path.at(-1)[2]*Math.max(0,Math.min(1,f))
+  let j=1
+  while(j<path.length-1&&path[j][2]<dist)j++
+  const [x,z,d]=path[j-1],[a,b,end]=path[j],u=(a-x)/(end-d),v=(b-z)/(end-d)
+  return [x+u*(dist-d),z+v*(dist-d),u,v]
+ }
+ function extend(path,x,z){
+  const [a,b,d]=path.at(-1),len=Math.hypot(x-a,z-b)
+  if(len>.01)path.push([x,z,d+len])
+ }
+ let seed=1
+ function reset(key){
+  plans.clear();seed=1
+  for(const c of key)seed=Math.imul(seed^c.charCodeAt(0),16777619)
+  for(const o of units)o.mesh.visible=false
+  effects.visible=false;ring.visible=false;$('dispatch').hidden=true
+ }
+ function plan(n){
+  if(plans.has(n))return plans.get(n)
+  let r=seed^Math.imul(n+1,0x9e3779b1)
+  function pick(list){r=(Math.imul(r,1664525)+1013904223)>>>0;return list[Math.floor(r/4294967296*list.length)]}
+  const fire=pick(sites),options=[]
+  for(const i of cars){
+   const [x,z,u,v]=raw(i,n*period+29),stop=raw(i,n*period+34)
+   if(stop[2]*u+stop[3]*v<.8||Math.hypot(stop[0]-x,stop[1]-z)<43)continue
+   let best=7,p,join
+   for(const q of patrol){
+    if(!q.prev||q.d>1550)continue
+    const foot=closestLine(q.s,x,z),d=foot.d
+    if(d<best&&q.prev.d+Math.hypot(foot.x-q.prev.a.x,foot.z-q.prev.a.z)>170){best=d;p=q.prev;join=foot}
+   }
+   if(!p)continue
+   const path=build(p)
+   extend(path,join.x,join.z);extend(path,x,z)
+   for(let t=29.5;t<=34;t+=.5){
+    const [a,b,U,V]=raw(i,n*period+t)
+    extend(path,a+V*3.9,b-U*3.9)
+   }
+   extend(path,stop[0]+stop[2]*9,stop[1]+stop[3]*9)
+   options.push({i,path,stop})
+  }
+  if(!options.length){
+   // Allow a shorter final approach when every nearby car is turning.
+   for(const i of cars){
+    const stop=raw(i,n*period+34)
+    for(const q of patrol){
+     if(!q.prev||q.d<130)continue
+     const foot=closestLine(q.s,stop[0],stop[1])
+     if(foot.d>5)continue
+     const path=build(q.prev)
+     extend(path,foot.x,foot.z);extend(path,stop[0]+stop[2]*8,stop[1]+stop[3]*8)
+     if(path.length>1)options.push({i,path,stop})
+     break
+    }
+   }
+  }
+  const choice=pick(options),e={...choice,fire,truck:build(fire.p)}
+  if(!choice){e.path=build(patrol.at(-1));e.i=-1}
+  fromGarage(e.truck,1);fromGarage(e.path,0)
+  plans.set(n,e)
+  if(plans.size>3)plans.delete(plans.keys().next().value)
+  return e
+ }
+ function route(i,t){
+  const n=Math.floor(t/period),a=t-n*period
+  if(a>34&&a<62&&i===plan(n).i)t-=Math.min(a-34,7,(62-a)/3)
+  return raw(i,t)
+ }
+ // Last fields encode incident phase and alternating beacon.
+ function sample(id,time){
+  const n=Math.floor(time/period),a=time-period*n,e=plan(n),fire=id!==base
+  let state=0,p
+  if(fire){
+   state=a<24||a>=94?0:a<53?1:a<62?2:a<66?3:4
+   p=travel(e.truck,a<=66?(a-24)/29:(94-a)/28)
+   if(a>66){p[2]*=-1;p[3]*=-1}
+  }else{
+   state=a<6||a>=72?0:a<34?1:a<41?2:4
+   p=travel(e.path,a<=41?(a-6)/28:(72-a)/31)
+   if(a>41){p[2]*=-1;p[3]*=-1}
+  }
+  let [x,z,u,v]=p
+  const y=roadLevel(x,z,Math.atan2(v,u))
+  if(!fire&&e.i<0)state=0
+  if(!fire&&state===2){u=-e.stop[3];v=e.stop[2]}
+  return [id,x,y,z,u,v,0,state,state>0&&state<4?1+(Math.floor(time*4)%2):0]
+ }
+ function vehicle(fire){
+  const mesh=new T.Group(),tone=fire?0xd4382a:0x2375ae
+  scene.add(mesh)
+  const box=(...a)=>part(mesh,...a)
+  box(0,1.3,0,fire?4.1:3.35,1.65,fire?10:6.8,fire?tone:0xf4f6ee)
+  box(0,2.55,fire?3:0,3.2,1.14,fire?3.3:4.2,0x21405a)
+  box(0,3.2,fire?3:0,3.36,.22,fire?3.6:4.35,0xf8f3e4)
+  if(fire){
+   box(0,2.7,-1.9,4,2.2,6,tone)
+   for(let j=-4;j<1;j++)box(0,3.96,j,2,.13,.17,0xdbdcdc)
+   for(const side of [-1,1]){
+    box(side,4,-1.9,.2,.2,6,0xd1dbda)
+    for(let j=0;j<3;j++)box(side*2,2.45,-3.8+2*j,.11,1.95,1.78,0xbec9cc)
+   }
+  }
+  const lights=[]
+  for(const side of [-1,1]){
+   box(side*(fire?2.09:1.7),1.55,0,.1,.52,fire?9.6:6.6,fire?0xffe683:tone)
+   box(side*1.09,1.36,fire?5.02:3.43,.78,.36,.12,0xffefb2,true)
+   for(const k of [-1,1])box(side*(fire?1.9:1.54),.74,k*(fire?3.32:2.18),.48,1.45,1.46,0x213244)
+   lights.push(box(side*.7,3.56,fire?3:0,1.38,.53,.76,0xffffff,true))
+  }
+  mesh.visible=false
+  return {mesh,lights,fire,x:0,y:0,z:0,u:0,v:1}
+ }
+ const units=[vehicle(false),vehicle(true)],effects=new T.Group()
+ scene.add(effects);effects.visible=false
+ const ring=new T.Mesh(new T.TorusGeometry(4.2,.21,6,32),new T.MeshBasicMaterial({color:0xffb92a}))
+ ring.rotation.x=Math.PI/2;ring.visible=false;scene.add(ring)
+ const geo=new T.IcosahedronGeometry(1,1)
+ function particles(count,colors){
+  const palette=colors.map(color=>new T.MeshBasicMaterial({color}))
+  return Array.from({length:count},(_,i)=>{
+   const m=new T.Mesh(geo,palette[i%palette.length]);effects.add(m);return m
+  })
+ }
+ const flames=particles(17,[0xff6b22,0xffc335,0xffe992]),smoke=particles(12,[0x777d86,0x999ca0,0xb4b6b8]),water=particles(32,[0xa8e4fa,0xe4faff])
+ function drawEffects(a,e,stage){
+  const f=e.fire,t=units[1],Y=height(f.x,f.z)
+  effects.visible=stage>=1&&stage<=3
+  if(!effects.visible)return
+  const heat=1-T.MathUtils.smoothstep(a,53,62)
+  flames.forEach((m,i)=>{
+   const r=(a*1.45+i*.38)%1
+   m.position.set(f.x+Math.sin(i*7)*2.8,Y+1+r*4*heat,f.z+Math.cos(i*3)*2.8)
+   m.scale.set(1.6,3.8,1.6).multiplyScalar((1-r*.8)*heat)
+  })
+  smoke.forEach((m,i)=>{
+   const r=(a*.23+i/12)%1
+   m.position.set(f.x+r*5+Math.sin(i*7)*2,Y+4+r*18,f.z+Math.cos(i*3)*2)
+   m.scale.setScalar((1.8+r*2.1)*(1-r**5)*(1-T.MathUtils.smoothstep(a,60,66)))
+  })
+  water.forEach((m,i)=>{
+   m.visible=stage===2
+   const r=(a*1.8+i/32)%1
+   m.position.set(t.x+(f.x-t.x)*r,t.y+4+(Y-t.y-3)*r+19*r*(1-r),t.z+(f.z-t.z)*r)
+   m.scale.setScalar(.41+r*.24)
+  })
+ }
+ function watch(o){
+  if(stores.inside||document.body.classList.contains('onAir'))return
+  if(game)$('leavePlay').click()
+  if(driver)$('park').click()
+  boardRide('dispatch',o)
+ }
+ const bar=$('dispatch'),buttons=[$('watchPolice'),$('watchFire')]
+ for(const [i,b] of buttons.entries())b.onclick=()=>watch(units[i])
+ function render(t,at){
+  const a=t%period,e=plan(Math.floor(t/period))
+  let visible=false
+  for(const [i,o] of units.entries()){
+   const [,x,y,z,u,v,,stage,flash]=at(base+i)
+   Object.assign(o,{x,y,z,u,v,stage})
+   o.mesh.visible=stage!==0||!!depots[i]
+   o.mesh.position.set(x,y+.08,z);o.mesh.rotation.y=Math.atan2(u,v)
+   for(let j=0;j<2;j++){
+    const lit=flash===j+1
+    o.lights[j].material.color.setHex(lit?(j?0x37a7ff:0xff352b):0x384657)
+    o.lights[j].scale.setScalar(lit?1.19:1)
+   }
+   if(!stage&&ride?.obj===o)endRide()
+   const near=game?.n===3&&Math.hypot(game.x-x,game.z-z)<32
+   const show=!!stage&&ride?.obj!==o&&!stores.inside&&(!game||game.n===3)
+   const name=i?'소방차':'순찰차'
+   const msg=i?['','화재 신고 · 소방차 출동','현장 진화 중','진화 완료','소방차 복귀']:['','순찰차 추격 중','차량 정차','상황 종료 · 순찰차 복귀']
+   const where=i?data.names[e.fire.p.s[6]-1]:''
+   const text=(near?name:(where&&stage===1?where+' · ':'')+msg[stage])+'  ·  동승 관전하기'
+   if(buttons[i].textContent!==text)buttons[i].textContent=text
+   buttons[i].hidden=!show;visible||=show
+  }
+  bar.hidden=!visible||document.body.classList.contains('onAir')
+  drawEffects(a,e,units[1].stage)
+  ring.visible=e.i>=0&&a>=6&&a<41
+  if(ring.visible){const p=at(e.i);ring.position.set(p[1],p[2]+.44,p[3])}
+ }
+ return {sample,render,plan,base,route,reset,units,depots}
+}
+
 const multiplayer=(()=>{
  const ui=id=>$('mp'+id), on=(id,fn)=>ui(id).onclick=fn
  const show=(id,yes=true)=>ui(id).hidden=!yes, label=(id,s)=>ui(id).textContent=s
@@ -5566,7 +6068,7 @@ const multiplayer=(()=>{
  const fail=s=>label('Error',s), full='인원 제한을 초과했습니다'
  let mode='general',peer,leader,directory,room,hostLink,attempt,selected,myId='',busy=false
  let people=new Map(),clients=new Map(),positions=new Map(),banned=new Set()
- const prefix=()=> 'jh-spring-v5-'+mode+'-', isClass=()=>mode==='school'
+ const prefix=()=> 'jh-spring-v6-'+mode+'-', isClass=()=>mode==='school'
  const teacher=()=>room?.owner&&isClass(), limit=()=>isClass()?50:100
  const validCap=n=>Number.isInteger(n)&&n>=2&&n<=limit()
  const codeOf=id=>id.slice(prefix().length)
@@ -5599,6 +6101,7 @@ const multiplayer=(()=>{
   return s?' [실내: '+s.name+']':''
  }
  function roster(){
+  voice.status()
   const status=people.size+' / '+room.cap+'명'
   label('Menu','참여자 '+status);label('Class',room.name);label('WaitCode','학급 코드　'+room.code)
   label('Info',room.name+' · '+room.code+' · '+status);label('Count','학급 대기실　'+status)
@@ -5624,7 +6127,183 @@ const multiplayer=(()=>{
 // General rooms only. One tick represents 250 ms of simulation time.
 // Predict three ticks ahead so a round trip is off the rendering path.
 // Shared traffic follows a timetable, not the uptime of the worker tab.
+// Relay short mono PCM frames over the existing encrypted PeerJS data channels.
+// Membership, room, range and the teacher's mute are checked before forwarding.
+const voice=(()=>{
+ let audio=null,press=null,source=null,processor=null,mic=null,session=0,worklet=null
+ const lanes=new Map()
+ const blocked=()=>!room?.started||isClass()&&!room.owner&&room.silent
+ function status(){
+  show('Voice',!!room?.started)
+  label('Listen',audio?'음성 나가기':'음성 듣기')
+  label('Mic',blocked()?'발언 잠금':press?mic?'● 송출 중':'마이크 준비 중':'🎙 누르고 말하기 · V')
+  ui('Mic').disabled=blocked()
+  ui('Mic').setAttribute('aria-pressed',String(!!press))
+  label('Megaphone',room?.amp?'확성기 끄기':'확성기 켜기')
+  label('Silence',room?.silent?'학생 발언 허용':'학생 전원 마이크 음소거')
+  if(blocked()&&press)stop()
+ }
+ function listen(){
+  if(!audio){
+   audio=new AudioContext()
+   const a=audio
+   if(a.audioWorklet){
+    const url=URL.createObjectURL(new Blob([`class Radio extends AudioWorkletProcessor {
+     constructor(){super();this.samples=new Float32Array(2048);this.i=0}
+     process(inputs){
+      const raw=inputs[0][0]
+      if(raw)for(const x of raw){
+       this.samples[this.i++]=x
+       if(this.i===2048){this.port.postMessage(this.samples);this.i=0}
+      }
+      return true
+     }
+    }
+    registerProcessor('radio',Radio)`],{type:'text/javascript'}))
+    worklet=a.audioWorklet.addModule(url).then(()=>true,()=>false).finally(()=>URL.revokeObjectURL(url))
+   }
+   if(!room?.owner)send(hostLink,{t:'audioOn',on:true})
+   status()
+  }
+  audio.resume().catch(()=>toast('음성 듣기를 다시 눌러 주세요.'))
+  return audio
+ }
+ function stop(){
+  press=null;session++
+  mic?.getTracks().forEach(t=>t.stop());mic=null
+  source?.disconnect();source=null
+  if(processor){processor.disconnect();if(processor.port)processor.port.close();else processor.onaudioprocess=null;processor=null}
+  status()
+ }
+ function remove(id){
+  const lane=lanes.get(id)
+  if(lane){lane.pan.disconnect();lane.vol.disconnect();lanes.delete(id)}
+ }
+ function close(){
+  if(audio&&!room?.owner)send(hostLink,{t:'audioOn',on:false})
+  stop()
+  for(const id of lanes.keys())remove(id)
+  audio?.close().catch(()=>{});audio=null;worklet=null;status()
+ }
+ on('Listen',()=>{try{if(audio)close();else listen()}catch{toast('음성을 지원하지 않는 브라우저예요.')}})
+ on('Megaphone',()=>{if(teacher()){room.amp=!room.amp;publish()}})
+ on('Silence',()=>{if(teacher()){room.silent=!room.silent;publish()}})
+ function relative(id,p,q){
+  if(!p||!q)return null
+  if(isClass()&&id===room.id&&room.amp)return [0,0,0]
+  if(isClass()&&room.silent&&id!==room.id)return null
+  if((p[5]||0)!==(q[5]||0))return null
+  const local=!!p[5],x=local?6:0,z=local?7:2
+  const dx=p[x]-q[x],dy=local?0:p[1]-q[1],dz=p[z]-q[z]
+  return dx*dx+dy*dy+dz*dz<225?[dx,dy,dz]:null
+ }
+ function spatial(id,lane){
+  const p=positions.get(id)
+  if(!people.has(id)||!p||(p[5]||0)!==lane.place)return false
+  const d=relative(id,p,pose())
+  if(!d)return false
+  const [x,y,z]=d,t=audio.currentTime
+  const yaw=stores.inside?0:cam.rotation.y
+  lane.pan.positionX.setTargetAtTime(x*Math.cos(yaw)-z*Math.sin(yaw),t,.04)
+  lane.pan.positionY.setTargetAtTime(y,t,.04)
+  lane.pan.positionZ.setTargetAtTime(z*Math.cos(yaw)+x*Math.sin(yaw),t,.04)
+  return true
+ }
+ function update(){
+  if(press&&(press.place!==(stores.current||0)||blocked()))stop()
+  for(const [id,lane] of lanes)if(lane.end<audio.currentTime-1||!spatial(id,lane))remove(id)
+ }
+ function play(id,m){
+  if(!audio||audio.state!=='running'||document.hidden||id===myId||!people.has(id))return
+  let lane=lanes.get(id)
+  if(lane&&lane.place!==m.place){remove(id);lane=null}
+  if(!lane){
+   const pan=audio.createPanner(),vol=audio.createGain()
+   pan.panningModel='equalpower';pan.distanceModel='linear';pan.refDistance=1.8;pan.maxDistance=15;pan.rolloffFactor=1
+   vol.gain.value=.86;pan.connect(vol);vol.connect(audio.destination)
+   lane={pan,vol,place:m.place,end:0};lanes.set(id,lane)
+  }
+  if(!spatial(id,lane)){remove(id);return}
+  if(lane.end>audio.currentTime+.26)return
+  const samples=new Int16Array(m.pcm),b=audio.createBuffer(1,samples.length,16000),out=b.getChannelData(0)
+  for(let i=0;i<samples.length;i++)out[i]=samples[i]/32768
+  const node=audio.createBufferSource();node.buffer=b;node.connect(lane.pan)
+  const start=lane.end<audio.currentTime?audio.currentTime+.065:lane.end
+  node.start(start);lane.end=start+b.duration
+ }
+ function valid(m){return m.pcm instanceof ArrayBuffer&&m.pcm.byteLength>=128&&m.pcm.byteLength<=4096&&m.pcm.byteLength%2===0}
+ function relay(id,m){
+  if(!room?.owner||!room.started||!valid(m))return
+  const p=positions.get(id)
+  if(!p||(p[5]||0)!==m.place||!people.has(id))return
+  if(isClass()&&room.silent&&id!==myId)return
+  if(id!==myId){
+   const c=clients.get(id),now=performance.now()
+   if(!c)return
+   if(!c.voiceQuota||now-c.voiceQuota.start>=1000)c.voiceQuota={start:now,bytes:0,frames:0}
+   if(++c.voiceQuota.frames>80||(c.voiceQuota.bytes+=m.pcm.byteLength)>42000)return
+   play(id,m)
+  }
+  const frame={t:'voice',pcm:m.pcm,id,place:m.place}
+  for(const [to,c] of clients)if(to!==id&&c.audioOn&&relative(id,p,positions.get(to))&&!(c.dataChannel?.bufferedAmount>32768))send(c,frame)
+ }
+ function receive(m){if(valid(m))play(m.id,m)}
+ async function start(key){
+  if(press||blocked()||document.hidden)return
+  const run=++session
+  press={key,place:stores.current||0};status()
+  try{
+   const a=listen()
+   const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})
+   if(run!==session){stream.getTracks().forEach(t=>t.stop());return}
+   mic=stream
+   const useWorklet=await worklet
+   if(run!==session)return
+   const emit=raw=>{
+    if(run!==session||blocked()||document.hidden||press.place!==(stores.current||0))return
+    const n=Math.round(raw.length*16000/a.sampleRate),out=new Int16Array(n)
+    for(let i=0;i<n;i++){
+     const left=Math.floor(i*raw.length/n),end=Math.max(left+1,Math.floor((i+1)*raw.length/n))
+     let sum=0
+     for(let j=left;j<end;j++)sum+=raw[j]
+     out[i]=Math.max(-1,Math.min(1,sum/(end-left)))*32767
+    }
+    const m={t:'voice',pcm:out.buffer,place:press.place}
+    if(room.owner)relay(myId,m)
+    else if(!(hostLink?.dataChannel?.bufferedAmount>32768))send(hostLink,m)
+   }
+   source=a.createMediaStreamSource(stream)
+   if(useWorklet){
+    processor=new AudioWorkletNode(a,'radio')
+    processor.port.onmessage=e=>emit(e.data)
+   }else{
+    processor=a.createScriptProcessor(2048,1,1)
+    processor.onaudioprocess=e=>emit(e.inputBuffer.getChannelData(0))
+   }
+   source.connect(processor);processor.connect(a.destination)
+   mic.getAudioTracks()[0].onended=()=>{if(run===session)stop()}
+   status()
+  }catch{if(run===session){stop();toast('마이크를 사용할 수 없어요. 브라우저 권한을 확인해 주세요.')}} 
+ }
+ function release(key){if(press?.key===key)stop()}
+ const button=ui('Mic')
+ button.onpointerdown=e=>{if(e.button===0){e.preventDefault();button.setPointerCapture(e.pointerId);start(e.pointerId)}}
+ button.onlostpointercapture=button.onpointercancel=button.onpointerup=e=>release(e.pointerId)
+ button.oncontextmenu=e=>e.preventDefault()
+ window.addEventListener('keydown',e=>{
+  if(e.code!=='KeyV'||e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.isComposing||e.target.matches('input,select,textarea,[contenteditable]')||!ui('Settings').hidden||!$('stShade').hidden)return
+  start('v')
+ },true)
+ window.addEventListener('keyup',e=>{if(e.code==='KeyV')release('v')},true)
+ window.addEventListener('blur',stop)
+ window.addEventListener('pagehide',close)
+ window.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
+ return {update,close,status,receive,relay,remove}
+})()
+
 function createDistrictSimulation(){
+ const response=createResponse(rawRoute),special=id=>id===response.base||id===response.base+1
+ let solo=false,seconds=0
  const count=traffic.length,cell=(x,z)=>Math.floor(x/800)+64*Math.floor(z/800)
  const pedestrians=new Map(), stats=new Map(), split=new Map(), pending=new Map(), frames=new Map()
  const MAX=96, STEP=250, AHEAD=3
@@ -5644,14 +6323,17 @@ function createDistrictSimulation(){
   })
  }
  function resetWorld(){
-  active=false;allowed=false;offset=null;lastTick=latestJob=-1;lastSync=-Infinity;view=null;epoch=0
+  solo=false;response.reset('');active=false;allowed=false;offset=null;lastTick=latestJob=-1;lastSync=-Infinity;view=null;epoch=0
   jobsDone=workMs=received=recovered=0;summary='';workers=[];lastReport=0
   for(const map of [stats,split,pending,frames])map.clear()
   ui('Assist').checked=false;show('District',false)
  }
- function startWorld(){
+ function startWorld(single=false){
+  if(active||(!single&&!room?.started))return
+  solo=single;active=true;epoch=performance.now();offset=solo||room.owner?epoch:null
+  response.reset(solo?uid():room.id)
   if(!enabled())return
-  init();active=true;epoch=performance.now();offset=room.owner?epoch:null
+  init()
   show('District');show('AssistOption',!room.owner)
   ui('Assist').onchange=()=>{
    allowed=ui('Assist').checked
@@ -5672,7 +6354,8 @@ function createDistrictSimulation(){
  }
  // A route has two legs and a four-second stop at each scheduled call.
  // This pure evaluation also serves as a deterministic failover.
- function route(i,t){
+ function route(i,t){return response.route(i,t)}
+ function rawRoute(i,t){
   const car=traffic[i],l=car.l,n=l.length-1,leg=12*n/car.speed
   let elapsed=(t+car.offset*leg)%(2*leg+4*(car.calls?.length||0)),stop=-1
   if(car.calls)for(let k=0;k<car.calls.length;k++){
@@ -5687,6 +6370,7 @@ function createDistrictSimulation(){
  }
  function sample(id,tick){
   const t=tick*STEP/1000
+  if(special(id))return response.sample(id,t)
   if(id<count){
    const [x,z,u,v,upper,stop]=route(id,t),d=traffic[id].bus?14:6.5,angle=Math.atan2(v,u)
    const level=(a,b)=>upper?routeHeight(a,b,true):roadLevel(a,b,angle)
@@ -5698,11 +6382,12 @@ function createDistrictSimulation(){
   const x=w.a+dist*w.u-w.v*dir*.59,z=w.b+dist*w.v+w.u*dir*.59
   return [id,x,w.deckY?w.deckY(dist):height(x,z),z,dir*w.u,dir*w.v,0,dir,-1]
  }
- function validId(id){return Number.isInteger(id)&&id>=0&&(id<count||walkers[id-count]?.districtId===id)}
+ function validId(id){return special(id)||Number.isInteger(id)&&id>=0&&(id<count||walkers[id-count]?.districtId===id)}
  function validRow(row,id){
   if(!Array.isArray(row)||row.length!==9||row[0]!==id||!validId(id)||!row.every(Number.isFinite))return false
   const [,x,y,z,u,v,pitch,flag,stop]=row
   if(x< -100||x>W+100||z< -100||z>H+100||Math.abs(y)>5000||Math.abs(u)>1.01||Math.abs(v)>1.01||Math.abs(pitch)>1.58)return false
+  if(special(id))return Number.isInteger(flag)&&flag>=0&&flag<=4&&[0,1,2].includes(stop)
   if(id<count)return (flag===0||flag===1)&&Number.isInteger(stop)&&stop>=-1&&stop<(traffic[id].calls?.length||0)
   const w=walkers[id-count]
   return (flag===1||flag===-1)&&Math.hypot(x-w.a,z-w.b)<=w.length+2
@@ -5759,6 +6444,7 @@ function createDistrictSimulation(){
   if(!job||job.worker!==c.peer||clients.get(c.peer)!==c)return
   if(!Array.isArray(m.rows)||m.rows.length!==job.ids.length||!m.rows.every((r,i)=>{
    if(!validRow(r,job.ids[i]))return false
+   if(special(r[0]))return r.every((v,k)=>Math.abs(v-job.refs[i][k])<.001)
    const ref=job.refs[i]
    if(!ref){
     const w=walkers[r[0]-count]
@@ -5778,14 +6464,14 @@ function createDistrictSimulation(){
   finish(job,m.rows,Number.isFinite(m.ms)?Math.max(0,Math.min(m.ms,latency)):latency,latency)
  }
  function fromHost(m){
-  if(!enabled()||room.owner)return
+  if(!active||room.owner)return
   if(m.t==='districtClock'&&Number.isFinite(m.time)&&m.time>=0&&m.time<1e10){
    const estimate=performance.now()-m.time
    if(offset===null||Math.abs(estimate-offset)>1200){frames.clear();offset=estimate}
    else offset+=Math.max(-8,Math.min(8,(estimate-offset)*.1))
    return
   }
-  if(offset===null||!Number.isSafeInteger(m.tick)||Math.abs(m.tick-Math.floor((performance.now()-offset)/STEP))>6)return
+  if(!enabled()||offset===null||!Number.isSafeInteger(m.tick)||Math.abs(m.tick-Math.floor((performance.now()-offset)/STEP))>6)return
   if(m.t==='districtJob'&&allowed&&!document.hidden&&Number.isSafeInteger(m.seq)){
    if(m.tick<latestJob)return
    if(m.tick!==latestJob){latestJob=m.tick;quota=0}
@@ -5840,6 +6526,12 @@ function createDistrictSimulation(){
   for(const zone of interest.keys())for(const id of pedestrians.get(zone)||[]){
    const p=walkers[id-count];add(id,p.a,p.b,430,null)
   }
+  // Every observer needs both response vehicles, including spectators far from their avatar.
+  for(const id of [response.base,response.base+1]){
+   const ref=sample(id,tick),zone=cell(ref[1],ref[3])
+   if(!groups.has(zone))groups.set(zone,[])
+   groups.get(zone).push({id,targets:[...clients.values()],ref})
+  }
   const batches=new Map()
   let doubled=0
   for(const [zone,items] of [...groups].sort((a,b)=>b[1].length-a[1].length)){
@@ -5874,10 +6566,11 @@ function createDistrictSimulation(){
  }
  function before(now){
   view=null
-  if(!active||!enabled()||offset===null)return
+  if(!active||offset===null)return
   const elapsed=now-offset,slot=Math.floor(elapsed/STEP)
   if(slot<0)return
-  if(room.owner){
+  seconds=elapsed/1000
+  if(!solo&&room.owner){
    for(const job of pending.values())if(now-job.start>460||slot>=job.tick){
     const s=stats.get(job.worker)
     if(s)s.pause=slot+24
@@ -5888,7 +6581,7 @@ function createDistrictSimulation(){
     if(elapsed-lastSync>=1000||slot-lastTick>1){
      lastSync=elapsed;all({t:'districtClock',time:elapsed})
     }
-    assign(slot+AHEAD)
+    if(enabled())assign(slot+AHEAD)
    }
   }
   if(slot!==lastTick){
@@ -5900,6 +6593,7 @@ function createDistrictSimulation(){
  }
  function at(id){
   if(!view||id==null)return null
+  if(!enabled()&&!special(id)&&id!==response.plan(Math.floor(seconds/108)).i)return null
   const {a,b,slot,f}=view
   if(!a.has(id))a.set(id,sample(id,slot))
   if(!b.has(id))b.set(id,sample(id,slot+1))
@@ -5907,11 +6601,13 @@ function createDistrictSimulation(){
   if(p[4]*q[4]+p[5]*q[5]<0||Math.abs(q[1]-p[1])+Math.abs(q[3]-p[3])>14)return near
   return [id,p[1]+f*(q[1]-p[1]),p[2]+f*(q[2]-p[2]),p[3]+f*(q[3]-p[3]),near[4],near[5],p[6]+f*(q[6]-p[6]),near[7],near[8]]
  }
- return {startWorld,resetWorld,before,at,fromClient,fromHost,release}
+ function render(){if(view)response.render(seconds,at)}
+ return {startWorld,resetWorld,before,at,fromClient,fromHost,release,render,get time(){return view?seconds:null}}
 }
 
  const district=createDistrictSimulation()
  function screen(){
+  voice.status()
   stores.account(room?.started?mode:'')
   const waiting=room&&!room.started
   show('Lobby',!room);show('Wait',!!waiting);show('Gate',!!waiting||!room)
@@ -5919,7 +6615,7 @@ function createDistrictSimulation(){
   if(room)roster()
  }
  function reset(msg=''){
-  stores.boards.clear();district.resetWorld()
+  voice.close();stores.boards.clear();district.resetWorld()
   const prev=peer,oldLeader=leader
   peer=leader=directory=hostLink=attempt=room=null;busy=false;myId=''
   clients.clear();people.clear();positions.clear();banned.clear()
@@ -5938,7 +6634,7 @@ function createDistrictSimulation(){
   exit()
  }
  on('WaitExit',leave);on('Exit',leave)
- on('Solo',()=>{reset();stores.account('general');show('Gate',false);show('Tools')})
+ on('Solo',()=>{reset();stores.account('general');district.startWorld(true);show('Gate',false);show('Tools')})
  on('Menu',()=>{if(!room)return exit();show('People',ui('People').hidden)})
  on('Gear',()=>{
   ui('Alias').value=nickname();ui('Save').checked=ui('Keep').checked;show('Settings');ui('Alias').focus()
@@ -6024,7 +6720,7 @@ function createDistrictSimulation(){
  }
  function publish(){
   roster()
-  all({t:'room',name:room.name,cap:room.cap,started:room.started,late:room.late,muted:room.muted,people:[...people]})
+  all({t:'room',name:room.name,cap:room.cap,started:room.started,late:room.late,muted:room.muted,silent:!!room.silent,amp:!!room.amp,people:[...people]})
   send(directory,listing())
  }
  function back(){
@@ -6090,7 +6786,7 @@ function createDistrictSimulation(){
  }
  function drop(c){
   if(clients.get(c.peer)!==c)return
-  clients.delete(c.peer);people.delete(c.peer);positions.delete(c.peer)
+  voice.remove(c.peer);clients.delete(c.peer);people.delete(c.peer);positions.delete(c.peer)
   if(!isClass())district.release(c.peer)
   publish()
  }
@@ -6121,6 +6817,8 @@ function createDistrictSimulation(){
     lastRename=now;people.set(id,clean(m.name,16));publish()
    }
    if(!room.started)return
+   if(m.t==='audioOn'){c.audioOn=m.on===true;return}
+   if(m.t==='voice'){voice.relay(id,m);return}
    if(!isClass()&&(m.t==='volunteer'||m.t==='districtDone'))district.fromClient(c,m)
    if(m.t==='move'&&now-lastMove>=65&&validPose(m.p)){
     const roomId=m.p[5]
@@ -6147,13 +6845,14 @@ function createDistrictSimulation(){
     attempt=null;hostLink=c;busy=false;const old=directory;directory=null;old?.close();back()
    }
    people=next
-   room={owner:false,id:c.peer,code:codeOf(c.peer),cap:m.cap,name:clean(m.name,32),started:!isClass()||!!m.started,muted:isClass()&&!!m.muted}
+   room={owner:false,id:c.peer,code:codeOf(c.peer),cap:m.cap,name:clean(m.name,32),started:!isClass()||!!m.started,muted:isClass()&&!!m.muted,silent:isClass()&&!!m.silent,amp:isClass()&&!!m.amp}
    screen()
-   if(joining)district.startWorld()
+   if(room.started)district.startWorld()
    return
   }
   if(!room?.started||hostLink!==c)return
-  if(!isClass()&&typeof m.t==='string'&&m.t.startsWith('district'))district.fromHost(m)
+  if(m.t==='voice'){voice.receive(m);return}
+  if(typeof m.t==='string'&&m.t.startsWith('district'))district.fromHost(m)
   if(m.t==='chat'&&people.has(m.id))chat(m.id,m.text)
   if(m.t==='poses'&&Array.isArray(m.rows)){
    for(const row of m.rows.slice(0,limit())){
@@ -6175,7 +6874,7 @@ function createDistrictSimulation(){
  }
  function start(){
   if(!teacher())return
-  room.started=true;show('Confirm',false);screen();publish()
+  room.started=true;district.startWorld();show('Confirm',false);screen();publish()
  }
  on('Start',()=>{if(!teacher())return;if(people.size===room.cap)return start();missing();show('Confirm')})
  on('Go',start);on('Cancel',()=>show('Confirm',false))
@@ -6208,7 +6907,7 @@ function createDistrictSimulation(){
   if(ride){
    const o=ride.obj
    if(o.position)return [...o.position.toArray(),o.rotation.y,ride.type==='mono'?4:5]
-   return [o.x,o.y,o.z,Math.atan2(o.u,o.v),3]
+   return [o.x,o.y,o.z,Math.atan2(o.u,o.v),ride.type==='dispatch'?2:3]
   }
   return [...ctl.target.toArray(),ctl.getAzimuthalAngle(),0]
  }
@@ -6269,7 +6968,7 @@ function createDistrictSimulation(){
   if(!room?.started)return
   const dt=Math.max(0,now-last);last=now
   const p=pose()
-  positions.set(myId,p)
+  positions.set(myId,p);voice.update()
   if(now-sent>.125){
    sent=now
    if(room.owner){
@@ -6339,7 +7038,7 @@ if(stores.inside){
   requestAnimationFrame(draw);return
  }
 }
-positionTrain(now);sail(now);drive(now);train.visible=!(ride?.front&&ride.type==='mono');tourBus.visible=ride?.type==='bus'
+positionTrain(now);sail(now);drive(now);multiplayer.district.render();train.visible=!(ride?.front&&ride.type==='mono');tourBus.visible=ride?.type==='bus'
 if(tourBus.visible){let b=ride.obj;tourBus.position.set(b.x,b.y,b.z);tourBus.rotation.set(-Math.atan2(height(b.x+b.u*7,b.z+b.v*7)-height(b.x-b.u*7,b.z-b.v*7),14),Math.atan2(b.u,b.v),0,'YXZ')}
 if(driver)driverView(now);else if(game)playTick(now);else if(ride)followRide(now);else{
 if(flight){let f=flight,t=Math.min(1,(performance.now()-f.t)/950),u=t*t*(3-2*t)
