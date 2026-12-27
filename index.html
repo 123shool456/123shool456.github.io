@@ -208,6 +208,11 @@ body[data-light="2"] #weather [data-time][aria-pressed=true]{background:#ffda97;
 #stInventory #stUse{width:126px;font-size:12px}
 #st #stAction{font-size:15px;padding:12px 20px}
 #stMessage{top:25%;left:50%;transform:translateX(-50%);background:#15393c;color:white;z-index:88;padding:10px 18px;pointer-events:none}
+#stBoard{display:block;max-width:48vw;overflow-wrap:anywhere;color:#21574b}
+#stFloors{position:fixed;right:10px;top:50%;transform:translateY(-40%);display:grid;gap:5px;z-index:26;background:#fffdf7eb;border-radius:16px;padding:6px}
+#st #stFloors button[aria-pressed=true]{background:#195d55;color:white}
+#stFloors button{padding:10px;min-width:42px}
+#stList textarea{font:inherit;padding:12px;background:#fffdf4;color:#194338;border:1px solid #bdd3c4;border-radius:10px;resize:vertical}
 #stShade{position:fixed;inset:0;background:#0c363c77;display:grid;place-items:center;padding:12px;z-index:73}
 #stPanel{width:min(420px,96vw);max-height:90dvh;overflow:auto;background:var(--paper);border-radius:21px;box-shadow:0 15px 60px #10202b44;padding:21px}
 #stPanel h2{margin:6px 0 4px;font-size:22px}
@@ -238,10 +243,27 @@ body[data-light="2"] #weather [data-time][aria-pressed=true]{background:#ffda97;
  .playing.roaming #mpChat:focus-within{bottom:195px}
 }
 @media(max-height:540px){#stBar,.playing #stBar{top:69px;flex-direction:row}#stBar button{padding:5px}#stInventory button{min-height:28px}#st #stAction{padding:6px}}
+ .onCampus #mpTools{right:10px;top:75px}
+.onCampus #mpPeople{top:132px;max-height:56dvh}
+.onCampus #stBar{right:auto;left:14px;top:99px;flex-direction:row;align-items:center}
+.onCampus #stIdentity{max-height:87px;overflow:auto}
+.onCampus #stFloors{max-height:calc(100dvh - 248px);overflow:auto}
+@media(max-width:820px){
+ .onCampus #stBar{left:5px;top:110px;font-size:10px}
+ .onCampus #mpTools{top:61px;right:6px}
+ .onCampus #stIdentity{max-width:55%;max-height:96px}
+ .onCampus #stFloors{right:4px;padding:3px;gap:2px}
+ .onCampus #stFloors button{font-size:11px;padding:8px 5px}
+}
+@media(max-height:540px){
+ .onCampus #stFloors{display:flex;top:112px;right:5px;max-height:none;transform:none;gap:2px}
+ .onCampus #stFloors button{padding:5px;min-width:30px;font-size:11px}
+ .onCampus #stBar{display:none}
+}
 </style>
 <div id="st">
-<div id="stBar" hidden><span id="stBalance"></span><button id="stBill">소비 내역(영수증)</button><button id="stDoors">입장 가능 상점</button></div>
-<div id="stInside" hidden><div id="stIdentity"><strong id="stName"></strong><small id="stAddress"></small></div><button id="stLeave">가게 나가기</button></div>
+<div id="stBar" hidden><span id="stBalance"></span><button id="stBill">소비 내역(영수증)</button><button id="stSchools">학교 목록</button><button id="stDoors">입장 가능 상점</button></div>
+<div id="stFloors" hidden></div><div id="stInside" hidden><div id="stIdentity"><strong id="stName"></strong><small id="stAddress"></small><small id="stBoard" hidden></small></div><button id="stLeave">가게 나가기</button></div>
 <div id="stBottom" hidden><button class="primary" id="stAction" hidden></button><div id="stInventory"><button id="stUse" class="primary"></button><button id="stSlot0"></button><button id="stSlot1"></button><button id="stSlot2"></button><button id="stSlot3"></button></div></div>
 <div id="stMessage" role="status" hidden></div><div id="stEmoji" hidden></div>
 <div id="stShade" hidden><div id="stPanel" role="dialog" aria-modal="true" aria-labelledby="stTitle">
@@ -2412,7 +2434,7 @@ let u=s[2]*Math.sqrt(s[5]),v=s[3]*Math.sqrt(s[5]),sign=(x-p.x)*v-(z-p.z)*u>0?1:-
 best={...p,s,u:u*sign,v:v*sign};min=cost}
 return best}
 function townBox(x,y,z,w,h,d,c,rot=0){townBoxes.push([x,y,z,w,h,d,c,rot])
-if(h>=2.4&&w>=1.5&&d>=1.5&&y-h/2<height(x,z)+2.9){
+if(c!==0xbac98a&&h>=2.4&&w>=1.5&&d>=1.5&&y-h/2<height(x,z)+2.9){
  const u=Math.cos(rot),v=Math.sin(rot)
  addWall([[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>new T.Vector2(x+(a*w*u+b*d*v)/2,z+(b*d*u-a*w*v)/2)))
 }}
@@ -2507,7 +2529,52 @@ C(sign*10.9,1.08,7.23,1.78,2.17,1.15,0xe02e38)
 C(sign*10.9,2.22,7.23,1.91,.25,1.19,0xffe8cc)}
 let name='다이소 '+suffix,o={name,x,z,address,type:'생활용품',roof:f.y+12,model:[f.x,f.z,f.nx,f.nz],bigStore:true}
 townItems.push(o);emphasis.push(o);registerStreet(f,'mall',25,0,6.65,name);townStats.stores++}
+// Precomputed field fits and facade midpoints, keyed to the embedded footprint snapshot.
+// No building:levels tags in this snapshot. Floor counts and rooms are illustrative.
+const campusLayouts={"안청초등학교": [[1927], 20290.46709, 8278.32803, 2.44346, 0.91091, 20278.5, 8256.0, 0.61996, 0.78463], "석동중학교": [[851], 10896.3022, 2217.14609, 5.8469, 1.04, 10864.0, 2168.0, 0.42993, 0.90286], "진해여자고등학교": [[271, 293, 294, 270, 267, 268, 269], 6738.4, 1984.7, 0.0, 1.04, 6739.5, 1946.5, -0.1029, 0.99469], "진해용원고등학교": [[1981], 21399.23611, 8108.10664, 3.4034, 0.94424, 21414.5, 8081.0, -0.26173, 0.96514], "자은초등학교": [[857, 858, 860], 11619.0, 2748.7, 0.0, 1.03098, 11613.0, 2718.0, 0.03446, 0.99941], "웅동중학교": [[1308], 19300.24131, 6829.06883, 3.4907, 0.91127, 19286.8, 6864.9, 0.30029, -0.95385]}
+const campuses=[],campusBlocks=new Set(),campusRooms=new Map()
+function campusHeight(x,z){
+ for(const s of campuses){
+  const f=s.field,a=(x-f.x)/f.scale,b=(z-f.z)/f.scale
+  if(Math.abs(a)>85||Math.abs(b)>85)continue
+  const i=a*f.nz-b*f.nx,j=a*f.nx+b*f.nz
+  const edge=s.mapped?Math.min(43-Math.abs(i+9),25-Math.abs(j-14)):Math.min(55-Math.abs(i),40-Math.abs(j))
+  if(edge>=0)return f.y+(Math.abs(i+9)<39&&Math.abs(j-14)<21?.36:.19)*f.scale
+ }
+ return height(x,z)
+}
 for(let [name,x,z,theta,scale,polygon]of data.schools){
+const layout=campusLayouts[name]
+let doorPoint,gatePoint
+if(layout){
+ const [ids,a,b,t,k,X,Z,u,v]=layout
+ theta=t;scale=k;x=a+(9*Math.cos(t)+14*Math.sin(t))*k;z=b+(9*Math.sin(t)-14*Math.cos(t))*k
+ doorPoint={x:X,z:Z,nx:u,nz:v}
+ for(const [j,id] of ids.entries()){
+  campusBlocks.add(id)
+  const l=data.houses[id][1],p=[]
+  for(let i=0;i<l.length;i+=2)p.push(new T.Vector2(l[i],l[i+1]))
+  const base=Math.max(...p.map(a=>height(a.x,a.y))),lo=Math.min(...p.map(a=>height(a.x,a.y)))
+  const levels=j===0?4:j===1?3:2,roof=base+levels*4.1
+  const top=p.map(a=>[a.x,roof,a.y]),cream=new T.Color(j?0xf1d6ae:0xffedcb),teal=new T.Color(0x527975)
+  for(const [a,b,c] of T.ShapeUtils.triangulateShape(p,[])){
+   tri(top[c],top[b],top[a],teal);for(let m=0;m<3;m++)facade.push(0,0,-1)
+  }
+  addWall(p)
+  for(let i=0;i<p.length;i++){
+   const a=top[i],b=top[(i+1)%p.length],c=[a[0],lo-4,a[2]],d=[b[0],lo-4,b[2]]
+   tri(a,b,c,cream);tri(c,b,d,cream)
+   const len=Math.hypot(a[0]-b[0],a[2]-b[2]),cols=Math.max(1,Math.round(len/4)),bottom=(lo-4-base)/4.1
+   facade.push(0,levels,10,cols,levels,10,0,bottom,10,0,bottom,10,cols,levels,10,cols,bottom,10)
+   townBox((a[0]+b[0])/2,roof,(a[2]+b[2])/2,len+.3,.62,.56,0x366a66,Math.atan2(a[2]-b[2],b[0]-a[0]))
+   for(let r=0;r<len;r+=6)reserve(a[0]+(b[0]-a[0])*r/len,a[2]+(b[2]-a[2])*r/len,7)
+  }
+ }
+ const entry=frontFrame(X,Z,u,v)
+ entry.cube(0,4.4,1,8,.48,2.6,0x236161)
+ entry.label(name,0,6.1,.65,12,2.4,0x185054)
+}
+
 let nx=-Math.sin(theta),nz=Math.cos(theta)
 let f=frontFrame(x,z,nx,nz,height(x,z),scale)
 function campusOverRoad(frame){
@@ -2515,13 +2582,16 @@ for(let i=-55;i<=55;i+=5)for(let j=-40;j<=40;j+=5){
 let [X,,Z]=frame.at(i,0,j)
 if(onAsphalt(X,Z,.65,7))return true}
 return false}
-while(scale>.46&&campusOverRoad(f)){scale*=.93;f=frontFrame(x,z,nx,nz,height(x,z),scale)}
+while(!layout&&scale>.46&&campusOverRoad(f)){scale*=.93;f=frontFrame(x,z,nx,nz,height(x,z),scale)}
 let top=height(x,z)
 for(let i=-52;i<=52;i+=13)for(let j=-39;j<=39;j+=13){
-let [X,,Z]=f.at(i,0,j);reserve(X,Z,7);top=Math.max(top,height(X,Z))}
+if(layout&&(Math.abs(i+9)>43||Math.abs(j-14)>25))continue
+let [X,,Z]=f.at(i,0,j);reserve(X,Z,layout?4:7);top=Math.max(top,height(X,Z))}
 f=frontFrame(x,z,nx,nz,top+.14,scale)
 let {cube:C,label:L}=f
 let brick=name.includes('초등')?0xc28159:0xb87353
+if(layout)C(-9,-6.06,14,86,12,50,0xbac98a)
+else{
 C(0,-6.06,0,110,12,80,0xbac98a)
 C(0,.04,-23,108,.24,29,0xd7c7ac)
 C(-5,8.8,-29,89,17.6,14,0xf1e6c8)
@@ -2537,6 +2607,9 @@ C(-5,2.8,-19.29,8,5,.25,0x234555)
 L(name,-5,14.75,-19.25,11.7,2.65,0x1b5154)
 C(43,6,-9,19,12,40,brick);C(43,12.3,-9,20,.8,41,0x547082)
 for(let k=-2;k<=2;k++)C(43+k*3.4,7,11.12,2.64,6.2,.3,0x274756)
+const [X,,Z]=f.at(-5,0,-18.95)
+doorPoint={x:X,z:Z,nx,nz}
+}
 C(-9,.15,14,77,.26,42,0x619d6e)
 for(let i of [-1,1]){
 C(-9,.34,14+i*18,69,.09,.32,0xfff7dc)
@@ -2549,8 +2622,28 @@ C(-9+34.5*i,3.38,14,.3,.28,8.3,0xffffff)
 C(-9,.27,14+i*22.4,80,.16,2.9,0xcf805b)}
 C(-9,.33,14,.3,.07,36,0xffffff)
 for(let i=0;i<24;i++){let t=i*Math.PI/12;C(-9+5*Math.sin(t),.38,14+5*Math.cos(t),1.35,.09,.27,0xfff7dc,t)}
+for(const side of [-1,1]){
+ C(-9+40*side,.27,14,2.9,.16,47.6,0xcf805b)
+ C(-9+40*side,.36,14,.15,.05,47.6,0xfff1d6)
+ C(-9,.36,14+22.4*side,80,.05,.15,0xfff1d6)
+ const h=-9+side*27
+ C(h,2.2,-5,.28,4.4,.28,0x355463);C(h,4.5,-4.75,3,1.8,.16,0xf8efe0)
+ for(let i=0;i<10;i++)C(h+.53*Math.sin(i*.628),4,-4+.53*Math.cos(i*.628),.37,.11,.13,0xe36636,i*.628)
+}
+C(-9,.62,-5,9,.88,3.6,0xb49372);C(-9,1.16,-5,9.3,.25,3.8,0xffe8c1)
+C(-9,1.85,-5,1.8,1.35,1,0x306362)
+if(!layout){
 for(let i of [34,47])C(i,2.1,38,1.3,4.2,1.32,brick)
 C(40.5,4.48,38,15,.85,1.3,0x456577);L(name,40.5,4.56,38.72,14,2.28,0x216164)
+let [gx,,gz]=f.at(40.5,0,38)
+gatePoint={x:gx,z:gz,nx,nz}
+}else{
+ const gate=frontFrame(doorPoint.x,doorPoint.z,doorPoint.nx,doorPoint.nz)
+ for(const i of [-1,1])gate.cube(i*3,2,3,.45,4,.45,brick)
+ gate.cube(0,4.1,3,7,.55,.7,0x285959);gate.label(name,0,4.22,3.42,6.8,1.36,0x285959)
+ gatePoint={...doorPoint,x:doorPoint.x+3*doorPoint.nx,z:doorPoint.z+3*doorPoint.nz}
+}
+campuses.push({name,field:f,d:doorPoint,gate:gatePoint,mapped:!!layout,floors:4,grades:name.includes('초등')?6:3})
 life.push({...f,kind:'school',seed:x})
 townItems.push({name,x,z,school:true,type:'학교',roof:f.y+18*scale,model:[x,z,nx,nz],scale})}
 townStats.schools=data.schools.length
@@ -2767,7 +2860,7 @@ if(block(p,h,x,z)){reserve(x,z,8);townStats.extra=(townStats.extra||0)+1}}
 for(let [x,z,name]of data.publicSites){
 if(!townItems.some(v=>v.name===name&&Math.hypot(x-v.x,z-v.z)<75))townItems.push({x,z,name,type:'시설',roof:height(x,z)+10})}
 
-for(let [index,[h,l]] of data.houses.entries()){if(matchedBuildings.has(index+1))continue;let p=[],x=0,z=0;for(let i=0;i<l.length;i+=2){x+=l[i];z+=l[i+1];p.push(new T.Vector2(l[i],l[i+1]))}
+for(let [index,[h,l]] of data.houses.entries()){if(campusBlocks.has(index)||matchedBuildings.has(index+1))continue;let p=[],x=0,z=0;for(let i=0;i<l.length;i+=2){x+=l[i];z+=l[i+1];p.push(new T.Vector2(l[i],l[i+1]))}
 block(p,h*1.45,x/p.length,z/p.length)}
 const mapped=[verts,shades,facade];verts=[];shades=[];facade=[];let knownWindows=windows.length;isFill=true
 for(let [w,l] of data.roads){
@@ -4282,7 +4375,7 @@ function walkDeck(x,z){
  }
  return null
 }
-function walkHeight(x,z){return walkDeck(x,z)??height(x,z)}
+function walkHeight(x,z){return walkDeck(x,z)??campusHeight(x,z)}
 function roadLevel(x,z,heading=null){
 let y=height(x,z)
 for(let seg of streetsAt(x,z))if(seg.deck){
@@ -4594,7 +4687,7 @@ ctl.update();flight={from:ctl.target.clone(),to,eye:cam.position.clone(),end:to.
 function visit(i){if(+i===12)landscape(0);if(+i===14)lighting(2);if(i>=4){let [target,eye]=views[i-4];if(!urban.visible)$('buildings').click();fly(target,eye.clone().multiplyScalar(Math.max(1,.9/cam.aspect)));return}let s=sites[i];$('place').value=i;if(!urban.visible)$('buildings').click()
 if(+i===2){fly(new V(s.x+6,s.y+9,s.z),new V(-241,163,64).multiplyScalar(Math.max(1,1.1/cam.aspect)));return}
 fly(new V(s.x-(i===0?105:0),s.y+s.h*.34,s.z),i===0?new V(-112,181,446).multiplyScalar(Math.max(1,.84/cam.aspect)):new V(110,119,235).multiplyScalar((i==3?1.85:1)*Math.max(1,.8/cam.aspect)))}
-$('place').onchange=e=>e.target.value===''?$('home').click():visit(+e.target.value)
+$('place').onchange=e=>e.target.value==='schools'?$('stSchools').click():e.target.value===''?$('home').click():visit(+e.target.value)
 $('home').onclick=()=>{$('place').value='';fly(center,overview())}
 $('north').onclick=()=>{let v=cam.position.clone().sub(ctl.target);fly(ctl.target.clone(),new V(0,v.y,Math.hypot(v.x,v.z)))}
 for(let id of ['plus','minus'])$(id).onclick=()=>fly(ctl.target.clone(),cam.position.clone().sub(ctl.target).multiplyScalar(id==='plus'?.65:1.55))
@@ -4913,9 +5006,12 @@ const stores=(()=>{
  roomScene.add(new T.HemisphereLight(0xfffbed,0xffe3d2,2.05))
  const sun=new T.DirectionalLight(0xfff6d6,2.3);sun.position.set(-6,14,8);roomScene.add(sun)
  const solids=[],seats=[],fixtures=[]
- function furnish(s){
-  shell.traverse(o=>{if(o.material?.map){o.material.map.dispose();o.material.dispose();o.geometry.dispose()}})
+ function clearShell(){
+  shell.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.material?.map){o.material.map.dispose();o.material.dispose();o.geometry.dispose()}})
   shell.clear();solids.length=seats.length=fixtures.length=0
+ }
+ function furnish(s){
+  clearShell()
   const theme=s.theme,accent=palette[theme],wood=theme===1?0x985942:theme===3?0xb8ccc1:oak
   const box=(...args)=>part(shell,...args)
   function solid(x,z,w,d,kind){
@@ -5100,6 +5196,204 @@ const stores=(()=>{
   if(!bills.length)line('아직 구매한 물건이 없어요.')
   el('Sum').textContent='총 지출 '+money(bills.reduce((a,r)=>a+r.price,0))+'  /  잔액 '+money(cash)
  }
+ const boards=new Map()
+ let blackboard=null
+ for(const [i,campus] of campuses.entries()){
+  const base=1000000+100*i,total=campus.grades*6
+  campus.halls=[]
+  for(let floor=1;floor<=campus.floors;floor++){
+   const hall={id:base+floor,name:campus.name+' '+floor+'층 복도',campus,floor,rooms:[]}
+   campus.halls.push(hall);campusRooms.set(hall.id,hall)
+   const first=Math.ceil((floor-1)*total/campus.floors),end=Math.ceil(floor*total/campus.floors)
+   hall.half=(end-first)*2.7+1
+   for(let j=first;j<end;j++){
+    const label=(1+Math.floor(j/6))+'학년 '+(j%6+1)+'반'
+    const r={campus,hall,id:base+10+j,classNo:j+1,label,floor,name:campus.name+' '+label,doorX:(j-(first+end-1)/2)*5.4}
+    hall.rooms.push(r);campusRooms.set(r.id,r)
+   }
+   hall.range=hall.rooms[0].label+' ~ '+hall.rooms.at(-1).label
+  }
+  for(const d of [campus.d,campus.gate]){
+   for(const dist of [2.6,1.8,3.4,1.1,4.3]){
+    const pt=[d.x+d.nx*dist,d.z+d.nz*dist]
+    if(passable(...pt)){d.front=pt;break}
+   }
+  }
+  const d=campus.d,y=campusHeight(d.x,d.z)
+  const door=new T.Group();urban.add(door)
+  door.position.set(d.x,y,d.z);door.rotation.y=Math.atan2(d.nx,d.nz)
+  part(door,0,1.83,.12,3.85,3.66,.2,0x205756)
+  for(const i of [-1,1]){
+   part(door,i*.9,2,.25,1.62,2.85,.09,0x8ecaca)
+   part(door,i*.24,1.55,.35,.11,.86,.13,brass)
+  }
+  sign(door,['본관  ·  입장 E'],3.8,.91,0,3.95,.35,'#164440')
+ }
+ $('place').add(new Option('학교 목록','schools'))
+ el('Schools').onclick=()=>{
+  if(inside)return
+  $('place').value=''
+  panel('학교 목록','정문으로 이동해 E키로 입장하세요. 층수와 교실 배치는 체험용이며 실제 학교와 다릅니다.')
+  for(const c of [...campuses].sort((a,b)=>a.name.localeCompare(b.name,'ko'))){
+   const jump=d=>{closePanel();closeSearch();enterPlay(3,d.front||c.d.front||c.gate.front)}
+   line(c.name+'  ↗', (c.mapped?'지도 건물 윤곽':'가상 외관')+' · 정문 이동',()=>jump(c.gate))
+  }
+  el('Sum').textContent='진해구 · '+campuses.length+'개교'
+ }
+ function writeBoard(id,text){
+  boards.set(id,text)
+  if(inside?.shop.id!==id||!blackboard)return
+  const c=blackboard.material.map.image,ctx=c.getContext('2d')
+  ctx.fillStyle='#16483e';ctx.fillRect(0,0,c.width,c.height)
+  ctx.textAlign='center';ctx.textBaseline='middle'
+  const lines=Array.from(text||'🌸  진해 봄나들이  ·  '+inside.shop.label)
+  const n=Math.max(1,Math.ceil(lines.length/21))
+  ctx.font='bold '+(n===1?44:32)+'px "Malgun Gothic", sans-serif'
+  for(let i=0;i<n;i++){
+   ctx.fillStyle=i?'#ecf6e9':'#ffefb3'
+   ctx.fillText(lines.slice(21*i,21*i+21).join(''),384,c.height/2+(i-(n-1)/2)*45,730)
+  }
+  blackboard.material.map.needsUpdate=true
+  el('Board').textContent=text;show('Board',!!text)
+ }
+ function chalk(){
+  if(!multiplayer.teacher()||!inside?.shop.classNo)return
+  const id=inside.shop.id
+  panel('칠판 적기','같은 교실의 학생들에게 표시됩니다. 최대 84자')
+  const field=document.createElement('textarea')
+  field.rows=3;field.maxLength=84;field.value=boards.get(id)||'';field.placeholder='오늘의 수업 주제'
+  el('List').append(field)
+  line('칠판에 쓰기',null,()=>{multiplayer.chalk(id,field.value.replace(/\s+/g,' '));closePanel()})
+  line('지우기',null,()=>{multiplayer.chalk(id,'');closePanel()})
+  field.focus()
+ }
+ // Batch static furniture separately from canvas signs and moving players.
+ const schoolMat=new T.MeshStandardMaterial({roughness:.78})
+ function batchFurniture(){
+  for(const shape of [cube,ball]){
+   const items=shell.children.filter(m=>m.geometry===shape)
+   if(!items.length)continue
+   const batch=new T.InstancedMesh(shape,schoolMat,items.length)
+   items.forEach((m,i)=>{
+    m.updateMatrix();batch.setMatrixAt(i,m.matrix);batch.setColorAt(i,m.material.color)
+    shell.remove(m)
+   })
+   shell.add(batch)
+  }
+ }
+ function schoolEnter(s,x=0,z=4.7){
+  if(game?.n!==3||!campusRooms.has(s.id))return
+  const returnAt=inside?.returnAt||[game.x,game.z]
+  closePanel();held.clear();setAction('')
+  inside={shop:s,x,z,yaw:Math.PI,seat:0,prev:performance.now(),returnAt}
+  document.body.classList.add('inside','onCampus');show('Inside');show('Doors',false);show('Schools',false)
+  el('Name').textContent=s.name
+  el('Address').textContent=s.classNo?s.floor+'층 · 가상 교실':s.range+' · 가상 배치'
+  el('Leave').textContent='학교 나가기'
+  show('Floors');const nav=el('Floors');nav.replaceChildren()
+  function button(text,fn,active=false){
+   const b=document.createElement('button');b.textContent=text;b.onclick=fn
+   b.setAttribute('aria-pressed',String(active));nav.append(b);return b
+  }
+  if(s.classNo)button('복도',()=>toHall(s))
+  for(const h of s.campus.halls.slice().reverse()){
+   button(h.floor+'F',()=>schoolEnter(h),h.floor===s.floor).title=h.range
+  }
+  button('반 찾기',()=>{
+   panel(s.campus.name,'학년과 반을 선택하면 해당 층 교실 문 앞으로 이동합니다.')
+   for(const hall of s.campus.halls)for(const r of hall.rooms)
+    line(r.label,hall.floor+'층 · 교실 앞',()=>toHall(r))
+  })
+  clearShell();blackboard=null;show('Board',false)
+  const box=(...a)=>part(shell,...a),width=s.classNo?20:s.half*2+1
+  const teal=0x548c83,frame=0x945937,cream=0xfff3d9,steel=0x405f69
+  box(0,-.36,0,width,.65,16,frame)
+  for(let i=0;i<16;i++)box(0,-.05,i-7.5,width,.1,.993,i%2?0xedd1a8:0xf4debb)
+  box(0,3.6,-8,width,7.2,.27,cream);box(0,1,-7.8,width,2,.14,teal)
+  for(const side of [-1,1]){
+   box(side*width/2,1,0,.24,2,16,teal)
+   box(side*(width/4+1),.48,8,width/2-2,.96,.2,teal)
+  }
+  box(0,.03,7,3.94,.05,1.8,teal)
+  sign(shell,[s.classNo?'복도':'나가기'],3.6,1.12,0,.08,6.96,'#26645e').rotation.x=-Math.PI/2
+  if(!s.classNo){
+   for(const [i,r] of s.rooms.entries()){
+    const a=r.doorX,tint=[0x356e6b,0x486989,0xa35441,0x866498][(s.floor-1)%4]
+    box(a,2.52,-7.54,3.45,5.04,.32,frame)
+    for(const j of [-1,1]){
+     box(a+j*.79,2.45,-7.32,1.49,4.7,.14,oak)
+     box(a+j*.79,3.45,-7.21,1.19,1.79,.1,0x9ddada)
+     box(a+j*.3,1.98,-7.1,.12,.74,.13,steel)
+    }
+    sign(shell,[r.label],4.72,1.37,a,5.98,-7.7,'#215356')
+    box(a,.03,-5.96,3.56,.05,1.8,tint)
+    for(const side of [-1,1])box(a+side*2.59,2.95,-7.64,.15,5.9,.29,0xd4ab7a)
+    box(a,.04,-4.85,1.7,.04,.14,white)
+   }
+   for(const z of [-2,2])box(0,.01,z,width,.018,.16,white)
+   batchFurniture()
+   return
+  }
+  box(0,4.45,-7.57,10.95,4.42,.32,frame)
+  blackboard=sign(shell,[''],10.54,4,0,4.46,-7.38,'#16483e')
+  writeBoard(s.id,boards.get(s.id)||'')
+  box(0,2.29,-7.21,11,.16,.58,oak);box(2,2.42,-7.16,.64,.12,.13,white)
+  for(const side of [-1,1]){
+   const a=side*7.72
+   box(a,4.36,-7.64,4.09,4.38,.22,frame)
+   box(a,4.36,-7.47,3.83,4.13,.1,0xa5dcfa)
+   for(let i=0;i<10;i++)box(a+1.26*Math.sin(i*4),3.05+.82*Math.cos(i*3.7),-7.31,1.24,1.28,.22,i%2?0xf8aaba:0xffd1df,ball)
+   box(a,4.36,-7.12,.12,4.13,.14,white);box(a,4.56,-7.12,3.86,.13,.14,white)
+   for(let j=0;j<5;j++){
+    const X=side*(3.5+1.25*j)
+    box(X,.94,7.48,1.21,1.87,.86,j%2?0x82ae9e:0xbcd1c2)
+    box(X,1.9,7.48,1.22,.07,.86,oak)
+    box(X,1.96,7.48,.38,.05,.12,steel)
+   }
+   solids.push({x:side*6,z:7.48,w:3.15,d:.43})
+  }
+  box(0,.96,-5.1,3.2,1.92,1.24,frame);box(0,1.98,-5.1,3.56,.2,1.48,oak)
+  box(0,1.1,-4.45,2.86,1.21,.1,teal)
+  solids.push({x:0,z:-5.1,w:1.78,d:.74})
+  for(let row=0;row<5;row++)for(const a of [-7.45,-5.05,-1.65,1.65,5.05,7.45]){
+   const b=-2.95+row*2.13
+   box(a,.7,b,1.31,1.39,.64,steel);box(a,1.45,b,1.62,.15,.86,oak)
+   box(a,1.55,b,.66,.05,.48,(row+Math.round(a))%2?0xfff5df:0xaecfc5)
+   box(a,.36,b+.91,.65,.72,.53,steel);box(a,.76,b+.91,1.09,.15,.77,oak)
+   box(a,1.15,b+1.28,1.08,.75,.11,teal)
+   const seat={x:a,z:b+.91,w:.54,d:.39}
+   seats.push(seat);solids.push(seat,{x:a,z:b,w:.81,d:.43})
+  }
+  batchFurniture()
+ }
+ function toHall(s){schoolEnter(s.hall,s.doorX,-4.76)}
+ function schoolTick(g,now,l){
+  const s=g.shop
+  let hint='',fn=null
+  const suggest=(txt,action)=>{hint=txt;fn=action}
+  if(!s.classNo){
+   const r=s.rooms.find(r=>Math.abs(g.x-r.doorX)<2.45&&g.z< -3.54)
+   if(r)suggest(r.label+' 문 열기  E',()=>schoolEnter(r,0,5.9))
+  }else{
+   let idx=-1,best=1.85
+   for(const [i,b] of seats.entries()){
+    const d=Math.hypot(g.x-b.x,g.z-b.z)
+    if(d<best){idx=i;best=d}
+   }
+   if(g.seat)suggest('일어서기  E',stand)
+   else if(multiplayer.teacher()&&Math.abs(g.x)<2.95&&Math.abs(g.z+5.1)<2.3)suggest('칠판 적기  E',chalk)
+   else if(idx>=0)suggest('앉기  E',()=>{
+    const b=seats[idx];g.before=[g.x,g.z];Object.assign(g,{x:b.x,z:b.z,yaw:Math.PI,seat:idx+1});held.clear()
+   })
+  }
+  setAction(hint,fn)
+  const ratio=innerWidth/innerHeight,half=Math.min(13,Math.max(9.6,11/ratio))
+  eye.left=-half*ratio;eye.right=-eye.left;eye.top=half;eye.bottom=-half
+  const span=Math.max(0,(s.half||10)+1+eye.left),a=T.MathUtils.clamp(g.x,-span,span)
+  eye.position.set(a,20,19);eye.lookAt(a,1.8,-.9);eye.updateProjectionMatrix();eye.updateMatrixWorld()
+  position(self,roomScene,g.x,0,g.z,g.yaw,g.seat,hand?.sku??-1,phase(),l>0,now/1000)
+ }
+
  function directory(){
   panel('입장 가능 상점','2025년 6월 상권 좌표와 지도 윤곽을 대조했어요. 상점을 선택하면 문 앞으로 이동합니다. 실내와 메뉴는 가상 체험용이에요.',true)
   const filter=+el('Filter').value
@@ -5142,8 +5436,8 @@ const stores=(()=>{
  }
  function leave(){
   closePanel();if(!inside)return
-  const at=inside.returnAt;inside=null;closePanel();document.body.classList.remove('inside')
-  show('Inside',false);show('Doors');setAction('');self.root.visible=false;scene.add(self.root)
+  const at=inside.returnAt;inside=null;closePanel();document.body.classList.remove('inside','onCampus')
+  show('Board',false);blackboard=null;show('Floors',false);show('Schools');el('Leave').textContent='가게 나가기';show('Inside',false);show('Doors');setAction('');self.root.visible=false;scene.add(self.root)
   enterPlay(3,at)
  }
  el('Leave').onclick=leave
@@ -5158,7 +5452,7 @@ const stores=(()=>{
   return Math.hypot(Math.max(0,Math.abs(inside.x-b.x)-b.w),Math.max(0,Math.abs(inside.z-b.z)-b.d))
  }
  function can(x,z){
-  return Math.abs(x)<9.34&&Math.abs(z)<7.5&&!solids.some(b=>Math.abs(x-b.x)<b.w+.47&&Math.abs(z-b.z)<b.d+.47)
+  return Math.abs(x)<(inside?.shop.half||9.34)&&Math.abs(z)<7.5&&!solids.some(b=>Math.abs(x-b.x)<b.w+.47&&Math.abs(z-b.z)<b.d+.47)
  }
  function stand(){
   if(!inside?.seat)return
@@ -5174,8 +5468,9 @@ const stores=(()=>{
     if(can(g.x+dx*step,g.z))g.x+=dx*step
     if(can(g.x,g.z+dz*step))g.z+=dz*step
    }
-   if(Math.abs(g.x)<1.98&&g.z>6.13){leave();return}
+   if(Math.abs(g.x)<1.98&&g.z>6.13){if(g.shop.classNo)toHall(g.shop);else leave();return}
   }
+  if(g.shop.campus){schoolTick(g,now,l);return}
   const seat=seats.findIndex(s=>distance(s)<1.34)
   if(g.seat)setAction('일어서기  E',stand)
   else if(seat>=0)setAction('앉기  E',()=>{
@@ -5212,7 +5507,7 @@ const stores=(()=>{
    since=null;inventory()
   }
   const free=game?.n===3
-  show('Bottom',free);show('Doors',!inside&&(!game||free))
+  show('Schools',!inside&&(!game||free));show('Bottom',free);show('Doors',!inside&&(!game||free))
   if(inside)interior(now)
   if(!inside){
    nearby=null
@@ -5220,7 +5515,9 @@ const stores=(()=>{
     s.marker.visible=cam.position.distanceToSquared(s.marker.position)<450**2
     if(free&&near(s))nearby=s
    }
-   if(nearby)setAction('[입장하기] '+nearby.name+' ('+nearby.type+')  E',()=>enter(nearby))
+   const school=free&&campuses.find(s=>near(s)||near({d:s.gate}))
+   if(school)setAction('[입장하기] '+school.name+'  E',()=>schoolEnter(school.halls[0]))
+   else if(nearby)setAction('[입장하기] '+nearby.name+' ('+nearby.type+')  E',()=>enter(nearby))
    else setAction('')
    self.root.visible=!!free
    if(free)position(self,scene,game.x,game.y,game.z,Math.atan2(game.dx,game.dz),0,hand?.sku??-1,phase(),hero.moving,now/1000)
@@ -5249,10 +5546,10 @@ const stores=(()=>{
  }
  function valid(p){
   const [id,x,z,seat,sku,f]=p.slice(5)
-  return (id===0||realShops.has(id))&&Math.abs(x)<=9.5&&Math.abs(z)<=7.6&&Number.isInteger(seat)&&seat>=0&&seat<=4&&Number.isInteger(sku)&&sku>=-1&&sku<products.length&&f>=0&&f<=1
+  return (id===0||realShops.has(id)||campusRooms.has(id))&&Math.abs(x)<=(campusRooms.get(id)?.half||9.5)&&Math.abs(z)<=7.6&&Number.isInteger(seat)&&seat>=0&&seat<=(campusRooms.has(id)?(campusRooms.get(id).classNo?30:0):4)&&Number.isInteger(sku)&&sku>=-1&&sku<products.length&&f>=0&&f<=1
    &&(id!==0||(!seat&&!x&&!z))&&(f===0||sku>=0)
  }
- return {tick,account,leave,credit,record,packed,valid,person,animatePerson,mood,roomScene,eye,
+ return {tick,account,leave,boards,writeBoard,credit,record,packed,valid,person,animatePerson,mood,roomScene,eye,
   get inside(){return inside},get current(){return inside?.shop.id||0},get mode(){return mode}}
 })()
 
@@ -5269,7 +5566,7 @@ const multiplayer=(()=>{
  const fail=s=>label('Error',s), full='인원 제한을 초과했습니다'
  let mode='general',peer,leader,directory,room,hostLink,attempt,selected,myId='',busy=false
  let people=new Map(),clients=new Map(),positions=new Map(),banned=new Set()
- const prefix=()=> 'jh-spring-v4-'+mode+'-', isClass=()=>mode==='school'
+ const prefix=()=> 'jh-spring-v5-'+mode+'-', isClass=()=>mode==='school'
  const teacher=()=>room?.owner&&isClass(), limit=()=>isClass()?50:100
  const validCap=n=>Number.isInteger(n)&&n>=2&&n<=limit()
  const codeOf=id=>id.slice(prefix().length)
@@ -5298,7 +5595,7 @@ const multiplayer=(()=>{
   parent.append(el)
  }
  function placeStatus(id){
-  const s=realShops.get(positions.get(id)?.[5])
+  const place=positions.get(id)?.[5],s=realShops.get(place)||campusRooms.get(place)
   return s?' [실내: '+s.name+']':''
  }
  function roster(){
@@ -5622,7 +5919,7 @@ function createDistrictSimulation(){
   if(room)roster()
  }
  function reset(msg=''){
-  district.resetWorld()
+  stores.boards.clear();district.resetWorld()
   const prev=peer,oldLeader=leader
   peer=leader=directory=hostLink=attempt=room=null;busy=false;myId=''
   clients.clear();people.clear();positions.clear();banned.clear()
@@ -5825,7 +6122,12 @@ function createDistrictSimulation(){
    }
    if(!room.started)return
    if(!isClass()&&(m.t==='volunteer'||m.t==='districtDone'))district.fromClient(c,m)
-   if(m.t==='move'&&now-lastMove>=65&&validPose(m.p)){lastMove=now;positions.set(id,m.p)}
+   if(m.t==='move'&&now-lastMove>=65&&validPose(m.p)){
+    const roomId=m.p[5]
+    if(isClass()&&campusRooms.get(roomId)?.classNo&&positions.get(id)?.[5]!==roomId)
+     send(c,{t:'board',id:roomId,text:stores.boards.get(roomId)||''})
+    lastMove=now;positions.set(id,m.p)
+   }
    if(m.t==='chat'&&!room.muted&&now-lastChat>550){lastChat=now;chat(id,m.text)}
   })
  }
@@ -5858,6 +6160,7 @@ function createDistrictSimulation(){
     if(Array.isArray(row)&&people.has(row[0])&&row[0]!==myId&&validPose(row[1]))positions.set(row[0],row[1])
    }
   }
+  if(isClass()&&m.t==='board'&&campusRooms.get(m.id)?.classNo)stores.writeBoard(m.id,clean(m.text,84))
   if(isClass()&&m.t==='credit')stores.credit()
   if(isClass()&&m.t==='call'&&validPose(m.p)){
    stores.leave()
@@ -6016,6 +6319,13 @@ function createDistrictSimulation(){
   ui('Refresh').onclick=()=>location.reload()
  }
  document.head.append(script)
+ frame.teacher=teacher
+ frame.chalk=(id,text)=>{
+  if(!teacher()||!room.started||stores.current!==id||!campusRooms.get(id)?.classNo)return
+  text=clean(text,84)
+  stores.writeBoard(id,text)
+  for(const [key,c] of clients)if(positions.get(key)?.[5]===id)send(c,{t:'board',id,text})
+ }
  frame.district=district
  return frame
 })()
