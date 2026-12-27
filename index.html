@@ -215,7 +215,12 @@ body[data-light="2"] #weather [data-time][aria-pressed=true]{background:#ffda97;
 <div class="shade" id="mpConfirm" hidden><div class="sheet stack" role="alertdialog"><b id="mpMissing"></b><div class="row"><button id="mpCancel">취소</button><button id="mpGo" class="hot">계속하기</button></div></div></div>
 <div class="shade" id="mpSettings" hidden><form class="sheet stack" id="mpEdit"><h2>내 설정</h2><label>닉네임<input id="mpAlias" maxlength="16" required></label><label><input type="checkbox" id="mpSave">닉네임 영구 저장</label><div class="row"><button id="mpClose" type="button">취소</button><button class="hot">저장</button></div></form></div>
 <div id="mpTools" class="row" hidden><button id="mpMenu">서버 입장</button><button class="fit" aria-label="설정" id="mpGear">⚙</button></div>
-<div id="mpPeople" class="stack" hidden><b id="mpInfo"></b><div class="list" id="mpMembers"></div><div id="mpTeacher" class="stack"><button id="mpCall">학생 전원 내 위치로 소집</button><button id="mpLock"></button><button id="mpLate"></button></div><button class="danger" id="mpExit">방 나가기</button></div>
+<div id="mpPeople" class="stack" hidden><b id="mpInfo"></b><div class="list" id="mpMembers"></div><div id="mpTeacher" class="stack"><button id="mpCall">학생 전원 내 위치로 소집</button><button id="mpLock"></button><button id="mpLate"></button></div><div id="mpDistrict" hidden class="stack">
+<b>구역 연산</b>
+<label id="mpAssistOption"><input type="checkbox" id="mpAssist">내 기기로 주변 이동 연산 돕기</label>
+<div class="hint" id="mpWork"></div><div class="hint" id="mpAssignments" style="overflow-wrap:anywhere"></div>
+<div class="hint">참여 시 차량과 보행자의 이동을 나눠 계산해요. 배터리와 데이터 사용량이 늘 수 있으며 언제든 해제할 수 있어요.</div>
+</div><button class="danger" id="mpExit">방 나가기</button></div>
 <div id="mpChat" hidden><div id="mpLog" aria-live="polite"></div><form class="row" id="mpTalk"><input id="mpText" maxlength="120" placeholder="채팅 열기" aria-label="채팅" autocomplete="off"><button id="mpSend" class="hot fit">전송</button></form></div>
 <div id="mpToast" role="status" hidden></div>
 </div>
@@ -3076,11 +3081,21 @@ if(location.hash==='#verify')window.stopTest=()=>[stops.length,stops.filter(o=>o
 
 function drive(t){if(driver)driver.forward=Infinity
 traffic.forEach(({l,bus,speed,offset},i)=>{
-let car=traffic[i],elapsed=Math.max(0,t-(car.last||t));car.last=t;if(driver&&car.brake)car.delay=(car.delay||0)+Math.min(.5,elapsed);let raw=((t-(car.delay||0))*speed/(12*(l.length-1))+offset)%2,a=bus?busPhase(car,raw,elapsed,t):raw,f=(a>1?2-a:a)*(l.length-1),j=Math.min(l.length-2,Math.floor(f)),b=l[j],c=l[j+1],sgn=a>1?-1:1
-let u=b[2]*sgn,v=b[3]*sgn,x=T.MathUtils.lerp(b[0],c[0],f-j)-v*3,z=T.MathUtils.lerp(b[1],c[1],f-j)+u*3
+const car=traffic[i],shared=multiplayer.district.at(i)
+let x,z,u,v,upper
+if(shared){
+ x=shared[1];z=shared[3];u=shared[4];v=shared[5];upper=shared[7]
+ if(bus&&shared[8]>=0)car.calls[shared[8]].stop.last=t
+ car.last=t
+}else{
+ const elapsed=Math.max(0,t-(car.last||t));car.last=t
+ if(driver&&car.brake)car.delay=(car.delay||0)+Math.min(.5,elapsed)
+ const raw=((t-(car.delay||0))*speed/(12*(l.length-1))+offset)%2,a=bus?busPhase(car,raw,elapsed,t):raw,f=(a>1?2-a:a)*(l.length-1),j=Math.min(l.length-2,Math.floor(f)),b=l[j],c=l[j+1],sgn=a>1?-1:1
+ u=b[2]*sgn;v=b[3]*sgn;x=T.MathUtils.lerp(b[0],c[0],f-j)-v*3;z=T.MathUtils.lerp(b[1],c[1],f-j)+u*3;upper=b[5]
+}
 let w=bus?4.2:3.1,d=bus?14:6.5,h=bus?2.4:1.6
 car.brake=false
-if(driver&&!!driver.upper===!!b[5]&&Math.abs(driver.y-(b[5]?routeHeight(x,z,true):roadLevel(x,z,Math.atan2(v,u))))<4.7){
+if(driver&&!!driver.upper===!!upper&&Math.abs(driver.y-(upper?routeHeight(x,z,true):roadLevel(x,z,Math.atan2(v,u))))<4.7){
 let dx=x-driver.x,dz=z-driver.z,c=Math.cos(driver.yaw),s=Math.sin(driver.yaw),ahead=dx*c+dz*s,side=Math.abs(dx*s-dz*c),aligned=u*c+v*s>.7
 if(aligned&&side<w*.5+1.25){
 if(ahead<0&&ahead> -d*.5-7)car.brake=true
@@ -3091,13 +3106,13 @@ dummy.position.set(0,-200,0);dummy.scale.setScalar(.001);dummy.updateMatrix()
 for(let m of [cars,cabins,roofs])m.setMatrixAt(i,dummy.matrix)
 headlights.fill(-200,6*i,6*i+6);tails.fill(-200,6*i,6*i+6);return}}
 
-let level=(a,bz)=>b[5]?routeHeight(a,bz,true):roadLevel(a,bz,Math.atan2(v,u));let y=level(x,z),rot=Math.atan2(u,v);if(bus){let p=traffic[i];p.x=x;p.z=z;p.y=y;p.u=u;p.v=v}
-let pitch=-Math.atan2(level(x+u*d*.5,z+v*d*.5)-level(x-u*d*.5,z-v*d*.5),d)
+let level=(a,bz)=>upper?routeHeight(a,bz,true):roadLevel(a,bz,Math.atan2(v,u));let y=shared?shared[2]:level(x,z),rot=Math.atan2(u,v);if(bus){let p=traffic[i];p.x=x;p.z=z;p.y=y;p.u=u;p.v=v}
+let pitch=shared?shared[6]:-Math.atan2(level(x+u*d*.5,z+v*d*.5)-level(x-u*d*.5,z-v*d*.5),d)
 function vehicle(m,dy,W,H,D){dummy.rotation.set(pitch,rot,0,'YXZ');dummy.position.set(x,y+dy,z);dummy.scale.set(W,H,D);dummy.updateMatrix();m.setMatrixAt(i,dummy.matrix)}
 vehicle(cars,h/2,w,h,d);vehicle(cabins,h*1.34,w*.96,h*.72,d*(bus?.97:.63));vehicle(roofs,h*1.73,w,.28,d*(bus?1:.65))
 for(let side of [-1,1])for(let end of [-1,1]){
 let xx=x+end*u*(d/2+.4)+v*side*w*.32,zz=z+end*v*(d/2+.4)-u*side*w*.32
-dummy.position.set(xx,level(xx,zz)+h*.75,zz).toArray(end>0?headlights:tails,6*i+(side+1)*1.5)}
+dummy.position.set(xx,(shared?y-Math.tan(pitch)*end*(d/2+.4):level(xx,zz))+h*.75,zz).toArray(end>0?headlights:tails,6*i+(side+1)*1.5)}
 })
 for(let m of [cars,cabins,roofs])m.instanceMatrix.needsUpdate=true}
 const views=[
@@ -3560,15 +3575,22 @@ focus.copy(cam.position)
 localPeople=cam.position.y>1100?[]:Array.from(footGrid(focus.x,focus.z,850)).map(i=>walkers[i]).filter(p=>(p.a-focus.x)**2+(p.b-focus.z)**2+Math.min(300,focus.y)**2<850**2).slice(0,1750)}
 let i=0,k=0
 if(game)localPeople.unshift(hero)
-for(let {a,b,u,v,length,phase,speed,h,coat,skin,deckY,still,spring,seller,buyer,id,journey,pose,player,holding=-1} of localPeople){
+for(let {a,b,u,v,length,phase,speed,h,coat,skin,deckY,still,spring,seller,buyer,id,journey,pose,player,holding=-1,districtId} of localPeople){
 if(spring&&season!==0)continue
 if(!insideView(a,height(a,b)+3,b,length+10))continue
 let standing=player?!hero.moving:still,photo=false
 if(journey){let move=journey(t);a=move.x;b=move.z;u=move.u;v=move.v;standing=move.wait;photo=move.photo;buyer=move.buy;holding=move.hold??-1}
-let s=(phase+t*speed/(2*length))%2,dir=s<1?1:-1,dist=((dir===1?s:2-s)*2-1)*length,x=a+dist*u-v*dir*.59,z=b+dist*v+u*dir*.59
-if(still||journey){x=a;z=b;dir=1;dist=0;
+const shared=multiplayer.district.at(districtId)
+let dir,dist,x,z,y
+if(shared){
+ x=shared[1];y=shared[2];z=shared[3];dir=shared[7];dist=0
+}else{
+ const s=(phase+t*speed/(2*length))%2
+ dir=s<1?1:-1;dist=((dir===1?s:2-s)*2-1)*length;x=a+dist*u-v*dir*.59;z=b+dist*v+u*dir*.59
+ if(still||journey){x=a;z=b;dir=1;dist=0}
+ y=deckY?deckY(dist):height(x,z)
 }
-let y=deckY?deckY(dist):height(x,z),swing=Math.sin((t*speed+phase)*4.2),yaw=Math.atan2(dir*u,dir*v),stride=swing*.46,up=.05*Math.abs(swing)
+let swing=Math.sin((t*speed+phase)*4.2),yaw=Math.atan2(dir*u,dir*v),stride=swing*.46,up=.05*Math.abs(swing)
 if(standing){up=.014*Math.sin(t*1.8+phase*8);stride=0;swing=0;if(!seller&&!buyer)yaw+=.19*Math.sin(.65*t+phase*8)}
 if(game&&!player&&!seller&&!journey&&queue&&Math.abs((x-marketA[0])*mx+(z-marketA[1])*mz-queue.x)<1.12&&((z-marketA[1])*mx-(x-marketA[0])*mz)<-15.6)continue; if(game&&!player&&!seller&&!journey&&((x-hero.a)**2+(z-hero.b)**2<1.3))continue; if(inHall(x,z)||y<1||(!player&&!deckY&&!seller&&!inMarket(x,z)&&onAsphalt(x,z)))continue
 function limb(off,dy,front,w,H,d,col,angle=0){
@@ -4424,6 +4446,296 @@ const multiplayer=(()=>{
   }
   if(!ui('Confirm').hidden)missing()
  }
+// General rooms only. One tick represents 250 ms of simulation time.
+// Predict three ticks ahead so a round trip is off the rendering path.
+// Shared traffic follows a timetable, not the uptime of the worker tab.
+function createDistrictSimulation(){
+ const count=traffic.length,cell=(x,z)=>Math.floor(x/800)+64*Math.floor(z/800)
+ const pedestrians=new Map(), stats=new Map(), split=new Map(), pending=new Map(), frames=new Map()
+ const MAX=96, STEP=250, AHEAD=3
+ let allowed=false,epoch=0,offset=null,lastTick=-1,seq=0,initialized=false,view=null
+ let jobsDone=0,workMs=0,received=0,recovered=0,summary='',workers=[],lastReport=0
+ let active=false,latestJob=-1,quota=0,lastSync=-Infinity
+ const enabled=()=>room?.started&&!isClass()
+ function init(){
+  if(initialized)return
+  initialized=true
+  walkers.forEach((w,i)=>{
+   if(w.still||w.journey||w.seller)return
+   w.districtId=i+count
+   const zone=cell(w.a,w.b)
+   if(!pedestrians.has(zone))pedestrians.set(zone,[])
+   pedestrians.get(zone).push(w.districtId)
+  })
+ }
+ function resetWorld(){
+  active=false;allowed=false;offset=null;lastTick=latestJob=-1;lastSync=-Infinity;view=null;epoch=0
+  jobsDone=workMs=received=recovered=0;summary='';workers=[];lastReport=0
+  for(const map of [stats,split,pending,frames])map.clear()
+  ui('Assist').checked=false;show('District',false)
+ }
+ function startWorld(){
+  if(!enabled())return
+  init();active=true;epoch=performance.now();offset=room.owner?epoch:null
+  show('District');show('AssistOption',!room.owner)
+  ui('Assist').onchange=()=>{
+   allowed=ui('Assist').checked
+   send(hostLink,{t:'volunteer',yes:allowed})
+   report()
+  }
+  report()
+ }
+ function report(){
+  if(!enabled())return
+  if(room.owner){
+   label('Work',summary||'구역 배정 준비 중')
+   label('Assignments',workers.join(' · '))
+  }else{
+   label('Work',allowed?'연산 참여 중 · '+jobsDone+'건 · 최근 '+workMs.toFixed(1)+' ms':'관람 및 이동만 참여 중')
+   label('Assignments','공유한 이동 데이터 '+received+'건')
+  }
+ }
+ // A route has two legs and a four-second stop at each scheduled call.
+ // This pure evaluation also serves as a deterministic failover.
+ function route(i,t){
+  const car=traffic[i],l=car.l,n=l.length-1,leg=12*n/car.speed
+  let elapsed=(t+car.offset*leg)%(2*leg+4*(car.calls?.length||0)),stop=-1
+  if(car.calls)for(let k=0;k<car.calls.length;k++){
+   const at=car.calls[k].f*leg
+   if(elapsed<at)break
+   if(elapsed<at+4){elapsed=at;stop=k;break}
+   elapsed-=4
+  }
+  const phase=elapsed/leg,sign=phase>1?-1:1,f=Math.max(0,Math.min(n,(phase>1?2-phase:phase)*n))
+  const j=Math.min(n-1,Math.floor(f)),b=l[j],c=l[j+1],u=b[2]*sign,v=b[3]*sign
+  return [b[0]+(c[0]-b[0])*(f-j)-v*3,b[1]+(c[1]-b[1])*(f-j)+u*3,u,v,+!!b[5],stop]
+ }
+ function sample(id,tick){
+  const t=tick*STEP/1000
+  if(id<count){
+   const [x,z,u,v,upper,stop]=route(id,t),d=traffic[id].bus?14:6.5,angle=Math.atan2(v,u)
+   const level=(a,b)=>upper?routeHeight(a,b,true):roadLevel(a,b,angle)
+   const y=level(x,z),pitch=-Math.atan2(level(x+u*d/2,z+v*d/2)-level(x-u*d/2,z-v*d/2),d)
+   return [id,x,y,z,u,v,pitch,upper,stop]
+  }
+  const w=walkers[id-count],s=(w.phase+t*w.speed/(2*w.length))%2,dir=s<1?1:-1
+  const dist=((dir===1?s:2-s)*2-1)*w.length
+  const x=w.a+dist*w.u-w.v*dir*.59,z=w.b+dist*w.v+w.u*dir*.59
+  return [id,x,w.deckY?w.deckY(dist):height(x,z),z,dir*w.u,dir*w.v,0,dir,-1]
+ }
+ function validId(id){return Number.isInteger(id)&&id>=0&&(id<count||walkers[id-count]?.districtId===id)}
+ function validRow(row,id){
+  if(!Array.isArray(row)||row.length!==9||row[0]!==id||!validId(id)||!row.every(Number.isFinite))return false
+  const [,x,y,z,u,v,pitch,flag,stop]=row
+  if(x< -100||x>W+100||z< -100||z>H+100||Math.abs(y)>5000||Math.abs(u)>1.01||Math.abs(v)>1.01||Math.abs(pitch)>1.58)return false
+  if(id<count)return (flag===0||flag===1)&&Number.isInteger(stop)&&stop>=-1&&stop<(traffic[id].calls?.length||0)
+  const w=walkers[id-count]
+  return (flag===1||flag===-1)&&Math.hypot(x-w.a,z-w.b)<=w.length+2
+ }
+ function buffer(tick){
+  if(!frames.has(tick))frames.set(tick,new Map())
+  return frames.get(tick)
+ }
+ function result(job,rows){
+  const dest=new Map(),cache=buffer(job.tick)
+  for(let i=0;i<rows.length;i++){
+   const row=rows[i];cache.set(row[0],row)
+   for(const c of job.targets[i]){
+    if(!c.open||clients.get(c.peer)!==c||c.dataChannel?.bufferedAmount>65536)continue
+    if(!dest.has(c))dest.set(c,[])
+    dest.get(c).push(row)
+   }
+  }
+  for(const [c,rows] of dest)send(c,{t:'district',tick:job.tick,rows})
+ }
+ function compute(job){
+  const begin=performance.now(),rows=job.ids.map(id=>sample(id,job.tick))
+  return {rows,ms:performance.now()-begin}
+ }
+ function finish(job,rows,ms,latency){
+  const worker=stats.get(job.worker)
+  if(worker){
+   worker.ms=worker.ms*.65+ms*.35
+   worker.rtt=worker.rtt*.65+latency*.35
+   worker.done+=job.ids.length
+  }
+  if(ms>20||latency>200){
+   for(const zone of job.zones)split.set(zone,{until:job.tick+40,parts:ms>33?4:2})
+  }
+  result(job,rows)
+ }
+ function recover(job){
+  pending.delete(job.seq)
+  if(job.tick<lastTick||!enabled())return
+  recovered++;result(job,compute(job).rows)
+ }
+ function release(id){
+  stats.delete(id)
+  for(const job of pending.values())if(job.worker===id)recover(job)
+ }
+ function fromClient(c,m){
+  if(!enabled()||!room.owner)return
+  if(m.t==='volunteer'){
+   c.volunteer=m.yes===true
+   if(!c.volunteer)release(c.peer)
+  }
+  if(m.t!=='districtDone')return
+  const job=pending.get(m.seq)
+  if(!job||job.worker!==c.peer||clients.get(c.peer)!==c)return
+  if(!Array.isArray(m.rows)||m.rows.length!==job.ids.length||!m.rows.every((r,i)=>{
+   if(!validRow(r,job.ids[i]))return false
+   const ref=job.refs[i]
+   if(!ref){
+    const w=walkers[r[0]-count]
+    if(Math.abs(r[4]-w.u*r[7])>.001||Math.abs(r[5]-w.v*r[7])>.001)return false
+    const dx=r[1]-w.a,dz=r[3]-w.b
+    if(Math.abs(dx*w.v-dz*w.u+.59*r[7])>.06)return false
+    const dist=dx*w.u+dz*w.v
+    return Math.abs(r[2]-(w.deckY?w.deckY(dist):height(r[1],r[3])))<1
+   }
+   if(Math.abs(r[2]-height(r[1],r[3]))>90)return false
+   return (Math.abs(r[1]-ref[0])<.05&&Math.abs(r[3]-ref[1])<.05&&Math.abs(r[4]-ref[2])<.01&&Math.abs(r[5]-ref[3])<.01&&r[7]===ref[4]&&r[8]===ref[5])
+  })){
+   c.volunteer=false;release(c.peer);return
+  }
+  pending.delete(job.seq)
+  const latency=performance.now()-job.start
+  finish(job,m.rows,Number.isFinite(m.ms)?Math.max(0,Math.min(m.ms,latency)):latency,latency)
+ }
+ function fromHost(m){
+  if(!enabled()||room.owner)return
+  if(m.t==='districtClock'&&Number.isFinite(m.time)&&m.time>=0&&m.time<1e10){
+   const estimate=performance.now()-m.time
+   if(offset===null||Math.abs(estimate-offset)>1200){frames.clear();offset=estimate}
+   else offset+=Math.max(-8,Math.min(8,(estimate-offset)*.1))
+   return
+  }
+  if(offset===null||!Number.isSafeInteger(m.tick)||Math.abs(m.tick-Math.floor((performance.now()-offset)/STEP))>6)return
+  if(m.t==='districtJob'&&allowed&&!document.hidden&&Number.isSafeInteger(m.seq)){
+   if(m.tick<latestJob)return
+   if(m.tick!==latestJob){latestJob=m.tick;quota=0}
+   if(!Array.isArray(m.ids)||!m.ids.length||m.ids.length>MAX||!m.ids.every(validId)||quota+m.ids.length>512)return
+   quota+=m.ids.length
+   const {rows,ms}=compute(m);jobsDone+=rows.length;workMs=ms
+   send(hostLink,{t:'districtDone',seq:m.seq,rows,ms})
+  }
+  if(m.t==='district'&&Array.isArray(m.rows)&&m.rows.length<=MAX){
+   const cache=buffer(m.tick)
+   for(const r of m.rows)if(validRow(r,r?.[0])){cache.set(r[0],r);received++}
+  }
+ }
+ function assign(tick){
+  const pool=[myId]
+  for(const [id,c] of clients)if(c.volunteer&&c.open&&!(c.dataChannel?.bufferedAmount>32768))pool.push(id)
+  const ready=[]
+  for(const id of pool){
+   if(!stats.has(id))stats.set(id,{ms:0,rtt:0,done:0,pause:0})
+   const s=stats.get(id)
+   if(s.pause>tick)continue
+   s.load=0;s.zones=new Set();s.id=id;s.weight=(id===myId?1.35:1)+s.ms/12+s.rtt/220
+   ready.push(s)
+  }
+  const groups=new Map(),interest=new Map()
+  // Only send samples to viewers near the simulated entity.
+  for(const [id,p] of positions){
+   if(!people.has(id))continue
+   const [x,,z]=p,c=clients.get(id),k=cell(x,z)
+   for(let a=-2;a<=2;a++)for(let b=-2;b<=2;b++){
+    const zone=k+a+b*64
+    if(!interest.has(zone))interest.set(zone,[])
+    interest.get(zone).push({x,z,c})
+   }
+  }
+  function add(id,x,z,range,ref){
+   const zone=cell(x,z),near=interest.get(zone)
+   if(!near)return
+   let targets=null
+   for(const p of near)if((x-p.x)**2+(z-p.z)**2<range*range){
+    if(!targets)targets=[]
+    if(p.c)targets.push(p.c)
+   }
+   if(!targets)return
+   if(!groups.has(zone))groups.set(zone,[])
+   groups.get(zone).push({id,targets,ref})
+  }
+  for(let i=0;i<count;i++){
+   const ref=route(i,tick*STEP/1000)
+   add(i,ref[0],ref[1],1250,ref)
+  }
+  for(const zone of interest.keys())for(const id of pedestrians.get(zone)||[]){
+   const p=walkers[id-count];add(id,p.a,p.b,430,null)
+  }
+  const batches=new Map()
+  let doubled=0
+  for(const [zone,items] of [...groups].sort((a,b)=>b[1].length-a[1].length)){
+   const rule=split.get(zone)
+   if(rule&&rule.until<=tick)split.delete(zone)
+   const n=Math.min(ready.length,items.length,Math.max(items.length>96?2:1,split.get(zone)?.parts||1))
+   if(n>1)doubled++
+   const candidates=ready.slice().sort((a,b)=>(a.load+1)*a.weight-(b.load+1)*b.weight)
+   for(let i=0;i<items.length;i++){
+    let s=candidates[i%n]
+    if(s.id!==myId&&s.load>=512)s=ready[0]
+    s.load++;s.zones.add(zone)
+    if(!batches.has(s.id))batches.set(s.id,[])
+    batches.get(s.id).push({...items[i],zone})
+   }
+  }
+  // A batch carries only simulation IDs. No executable code or peer privileges.
+  for(const [id,batch] of batches){
+   for(let i=0;i<batch.length;i+=MAX){
+    const chunk=batch.slice(i,i+MAX)
+    const job={seq:++seq,tick,start:performance.now(),worker:id,ids:chunk.map(o=>o.id),refs:chunk.map(o=>o.ref),targets:chunk.map(o=>o.targets),zones:new Set(chunk.map(o=>o.zone))}
+    if(id===myId){
+     const {rows,ms}=compute(job);finish(job,rows,ms,0)
+    }else{
+     pending.set(job.seq,job)
+     send(clients.get(id),{t:'districtJob',tick,seq:job.seq,ids:job.ids})
+    }
+   }
+  }
+  workers=ready.filter(s=>s.load).map(s=>people.get(s.id)+' '+s.zones.size+'구역 / '+s.load+'개')
+  summary='담당 '+workers.length+'명 · '+groups.size+'구역 · 분할 '+doubled+'곳 · 대체 처리 '+recovered+'건'
+ }
+ function before(now){
+  view=null
+  if(!active||!enabled()||offset===null)return
+  const elapsed=now-offset,slot=Math.floor(elapsed/STEP)
+  if(slot<0)return
+  if(room.owner){
+   for(const job of pending.values())if(now-job.start>460||slot>=job.tick){
+    const s=stats.get(job.worker)
+    if(s)s.pause=slot+24
+    for(const zone of job.zones)split.set(zone,{parts:2,until:slot+40})
+    recover(job)
+   }
+   if(slot!==lastTick){
+    if(elapsed-lastSync>=1000||slot-lastTick>1){
+     lastSync=elapsed;all({t:'districtClock',time:elapsed})
+    }
+    assign(slot+AHEAD)
+   }
+  }
+  if(slot!==lastTick){
+   lastTick=slot
+   for(const t of frames.keys())if(t<slot||t>slot+7)frames.delete(t)
+  }
+  if(now-lastReport>750){report();lastReport=now}
+  view={a:buffer(slot),b:buffer(slot+1),slot,f:elapsed/STEP-slot}
+ }
+ function at(id){
+  if(!view||id==null)return null
+  const {a,b,slot,f}=view
+  if(!a.has(id))a.set(id,sample(id,slot))
+  if(!b.has(id))b.set(id,sample(id,slot+1))
+  const p=a.get(id),q=b.get(id),near=f<.5?p:q
+  if(p[4]*q[4]+p[5]*q[5]<0||Math.abs(q[1]-p[1])+Math.abs(q[3]-p[3])>14)return near
+  return [id,p[1]+f*(q[1]-p[1]),p[2]+f*(q[2]-p[2]),p[3]+f*(q[3]-p[3]),near[4],near[5],p[6]+f*(q[6]-p[6]),near[7],near[8]]
+ }
+ return {startWorld,resetWorld,before,at,fromClient,fromHost,release}
+}
+
+ const district=createDistrictSimulation()
  function screen(){
   const waiting=room&&!room.started
   show('Lobby',!room);show('Wait',!!waiting);show('Gate',!!waiting||!room)
@@ -4431,6 +4743,7 @@ const multiplayer=(()=>{
   if(room)roster()
  }
  function reset(msg=''){
+  district.resetWorld()
   const prev=peer,oldLeader=leader
   peer=leader=directory=hostLink=attempt=room=null;busy=false;myId=''
   clients.clear();people.clear();positions.clear();banned.clear()
@@ -4582,7 +4895,7 @@ const multiplayer=(()=>{
    if(!validCap(cap))return fail(full)
    if(!name)return fail('방 이름을 입력하세요.')
    room={owner:true,id:myId,code:codeOf(myId),name,cap,password,started:!isClass(),late:false,muted:false}
-   people.set(myId,nickname());back();screen();publish()
+   people.set(myId,nickname());back();screen();district.startWorld();publish()
    if(!directory?.open)elect()
    return
   }
@@ -4601,7 +4914,9 @@ const multiplayer=(()=>{
  }
  function drop(c){
   if(clients.get(c.peer)!==c)return
-  clients.delete(c.peer);people.delete(c.peer);positions.delete(c.peer);publish()
+  clients.delete(c.peer);people.delete(c.peer);positions.delete(c.peer)
+  if(!isClass())district.release(c.peer)
+  publish()
  }
  function accept(c){
   let ended=false,lastChat=0,lastMove=0,lastRename=0
@@ -4630,6 +4945,7 @@ const multiplayer=(()=>{
     lastRename=now;people.set(id,clean(m.name,16));publish()
    }
    if(!room.started)return
+   if(!isClass()&&(m.t==='volunteer'||m.t==='districtDone'))district.fromClient(c,m)
    if(m.t==='move'&&now-lastMove>=65&&validPose(m.p)){lastMove=now;positions.set(id,m.p)}
    if(m.t==='chat'&&!room.muted&&now-lastChat>550){lastChat=now;chat(id,m.text)}
   })
@@ -4645,14 +4961,18 @@ const multiplayer=(()=>{
     !m.people.every(v=>Array.isArray(v)&&typeof v[0]==='string'&&v[0].startsWith(prefix())&&clean(v[1],16)))return
    const next=new Map(m.people.map(([k,v])=>[k,clean(v,16)]))
    if(!next.has(myId)||!next.has(c.peer))return
-   if(c===attempt){
+   const joining=c===attempt
+   if(joining){
     attempt=null;hostLink=c;busy=false;const old=directory;directory=null;old?.close();back()
    }
    people=next
    room={owner:false,id:c.peer,code:codeOf(c.peer),cap:m.cap,name:clean(m.name,32),started:!isClass()||!!m.started,muted:isClass()&&!!m.muted}
-   screen();return
+   screen()
+   if(joining)district.startWorld()
+   return
   }
   if(!room?.started||hostLink!==c)return
+  if(!isClass()&&typeof m.t==='string'&&m.t.startsWith('district'))district.fromHost(m)
   if(m.t==='chat'&&people.has(m.id))chat(m.id,m.text)
   if(m.t==='poses'&&Array.isArray(m.rows)){
    for(const row of m.rows.slice(0,limit())){
@@ -4798,11 +5118,12 @@ const multiplayer=(()=>{
   ui('Refresh').onclick=()=>location.reload()
  }
  document.head.append(script)
+ frame.district=district
  return frame
 })()
 
 function draw(){
-let now=performance.now()/1000;positionTrain(now);sail(now);drive(now);train.visible=!(ride?.front&&ride.type==='mono');tourBus.visible=ride?.type==='bus'
+let now=performance.now()/1000;multiplayer.district.before(now*1000);positionTrain(now);sail(now);drive(now);train.visible=!(ride?.front&&ride.type==='mono');tourBus.visible=ride?.type==='bus'
 if(tourBus.visible){let b=ride.obj;tourBus.position.set(b.x,b.y,b.z);tourBus.rotation.set(-Math.atan2(height(b.x+b.u*7,b.z+b.v*7)-height(b.x-b.u*7,b.z-b.v*7),14),Math.atan2(b.u,b.v),0,'YXZ')}
 if(driver)driverView(now);else if(game)playTick(now);else if(ride)followRide(now);else{
 if(flight){let f=flight,t=Math.min(1,(performance.now()-f.t)/950),u=t*t*(3-2*t)
