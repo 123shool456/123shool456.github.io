@@ -2298,13 +2298,32 @@ diffuseColor.rgb=mix(diffuseColor.rgb,stone,smoothstep(2.,10.,min(pathS,380.-pat
 }
 `)}
 const pieces=[];const bounds=new T.Frustum(),viewProjection=new T.Matrix4(),probe=new T.Sphere()
+// The distant surface uses the same vertices as the street surface, so ridges
+// stay closed across tile boundaries without paying for detailed road markings.
+const ridgeMat=new T.MeshLambertMaterial({map:texture,vertexColors:true})
+const mobileHaze={value:0},horizonTint={value:new T.Color()},treeProjection={value:1920}
 function updateView(){
 cam.updateMatrixWorld()
 bounds.setFromProjectionMatrix(viewProjection.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
-const streetView=compact&&cam.position.distanceToSquared(ctl.target)<450**2
-const limit=streetView?1600:Infinity
-scene.fog.density=streetView?.00138:[.000035,.000052,.000043][hour]
-for(let [m,box] of pieces)m.visible=bounds.intersectsBox(box)&&(!streetView||box.distanceToPoint(cam.position)<limit);
+const zoom=cam.position.distanceTo(ctl.target)
+const amount=compact?1-T.MathUtils.smoothstep(zoom,350,1400):0
+const baseFog=[.000035,.000052,.000043][hour]
+scene.fog.density=T.MathUtils.lerp(baseFog,.00056,amount)
+mobileHaze.value=amount?scene.fog.density:0
+horizonTint.value.copy(scene.fog.color).convertLinearToSRGB()
+treeProjection.value=compact?Math.min(1920,innerHeight*(renderer.getPixelRatio?.()||1)/Math.tan(cam.fov*Math.PI/360)):1920
+// Fade vegetation before removing its supporting terrain, even at an oblique angle.
+const limit=amount?3.1/scene.fog.density:Infinity
+for(const [m,box,ground] of pieces){
+ m.visible=bounds.intersectsBox(box)
+ if(!m.visible||!amount){
+  if(ground&&!amount)m.material=groundMat
+  continue
+ }
+ const distance=box.distanceToPoint(cam.position)
+ m.visible=distance<limit
+ if(ground)m.material=distance>Math.max(1500,zoom*2.5)?ridgeMat:groundMat
+}
 poles.visible=cam.position.y<1700
 for(let o of [railGroup,parkTrim,stationGroup])o.visible=cam.position.y<3500
 }
@@ -2329,7 +2348,7 @@ g.setIndex(ids)
 let box=new T.Box3(),v=new V()
 for(let i of ids)box.expandByPoint(v.fromBufferAttribute(p,i))
 g.boundingSphere=box.getBoundingSphere(new T.Sphere());g.boundingSphere.radius+=30
-let m=new T.Mesh(g,mat);m.frustumCulled=false;pieces.push([m,box.expandByScalar(25)]);parent.add(m)}}
+let m=new T.Mesh(g,mat);m.frustumCulled=false;pieces.push([m,box.expandByScalar(25),mat===groundMat]);parent.add(m)}}
 
 const streetList=[]
 for(let [w,l] of data.roads)if(w>=8){
@@ -2341,9 +2360,9 @@ streetList.push({w,l,p,minX,minZ,maxX,maxZ})}
 streetList.sort((a,b)=>a.w-b.w)
 const clockU={value:0},lightU={value:0}
 const ocean=new T.Mesh(new T.PlaneGeometry(150000,150000),new T.ShaderMaterial({
-uniforms:{time:clockU,mode:lightU},
+uniforms:{time:clockU,mode:lightU,haze:mobileHaze,tint:horizonTint},
 vertexShader:'varying vec3 p;void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',
-fragmentShader:`varying vec3 p;uniform float time,mode;
+fragmentShader:`varying vec3 p;uniform float time,mode,haze;uniform vec3 tint;
 void main(){vec3 ray=normalize(p-cameraPosition);float d=distance(p,cameraPosition);vec2 q=p.xz;
 float scale=max(1.,d*.0025);
 float wave=sin(q.y*.13+sin(q.x*.039+time*.5)*2.+time)*sin(q.y*.22+q.x*.036-time*.7);
@@ -2362,7 +2381,9 @@ float lane=exp(-abs(offset.x+wave*24.)/57.)*exp(-abs(offset.y)/240.);
 c+=vec3(1.,.52,.16)*lane*max(0.,wave*.67+.14);
 c+=vec3(.19,.09,.04)*max(0.,ripples)*exp(-abs(offset.y)/450.)*exp(-abs(offset.x)/750.);}
 c+=.069*smoothstep(.56,.96,wave)*(1.-smoothstep(1600.,11500.,d));
-gl_FragColor=vec4(mix(c,fog,smoothstep(11000.,35000.,d)),1.);}`}))
+c=mix(c,fog,smoothstep(11000.,35000.,d));
+float depth=max(0.,-(viewMatrix*vec4(p,1.)).z);
+gl_FragColor=vec4(mix(c,tint,1.-exp(-pow(depth*haze,2.))),1.);}`}))
 const sky=new T.Mesh(new T.SphereGeometry(70500,48,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,
 uniforms:{time:clockU,mode:lightU},vertexShader:'varying vec3 dir;void main(){dir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
 fragmentShader:`varying vec3 dir;uniform float time,mode;
@@ -3708,8 +3729,8 @@ const hemisphere=scene.children.find(o=>o.isHemisphereLight)
 const night=new T.Group();scene.add(night)
 function glow(array,color,size,min,max,owner=night){
 let geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.BufferAttribute(array instanceof Float32Array?array:new Float32Array(array),3))
-let cloud=new T.Points(geometry,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{tint:{value:new T.Color(color)},radius:{value:size},low:{value:min},high:{value:max}},
-vertexShader:`uniform float radius,low,high;varying float fade;void main(){vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=clamp(radius*1100./(-p.z),low,high);fade=1.-smoothstep(9500.,22000.,-p.z);}`,
+let cloud=new T.Points(geometry,new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{haze:mobileHaze,tint:{value:new T.Color(color)},radius:{value:size},low:{value:min},high:{value:max}},
+vertexShader:`uniform float radius,low,high,haze;varying float fade;void main(){vec4 p=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*p;gl_PointSize=clamp(radius*1100./(-p.z),low,high);fade=(1.-smoothstep(9500.,22000.,-p.z))*(1.-smoothstep(1.1,2.5,haze*length(p.xyz)));}`,
 fragmentShader:`uniform vec3 tint;varying float fade;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(tint,fade*(.75*(1.-smoothstep(.15,.43,d))+.52*exp(-3.5*d*d)));}`}))
 cloud.frustumCulled=false;owner.add(cloud);return cloud}
 const fixedLights=new T.Group();night.add(fixedLights)
@@ -3765,12 +3786,18 @@ farGeometry.setAttribute('color',new T.BufferAttribute(new Float32Array(grove.le
 const distantTrunks=new T.BufferGeometry()
 distantTrunks.setAttribute('position',new T.Float32BufferAttribute(grove.flatMap(([x,y,z,r,k,s])=>[x,y,z,x,y+1.2*r+s*.45,z]),3))
 scene.add(new T.LineSegments(distantTrunks,new T.LineBasicMaterial({color:0x443331,transparent:true,opacity:.75})))
-let farTrees=new T.Points(farGeometry,new T.ShaderMaterial({vertexColors:true,uniforms:{mode:lightU},vertexShader:`
-attribute float radius;varying vec3 shade;uniform float mode;
+let farTrees=new T.Points(farGeometry,new T.ShaderMaterial({vertexColors:true,uniforms:{mode:lightU,haze:mobileHaze,tint:horizonTint,pixels:treeProjection},vertexShader:`
+attribute float radius;varying vec3 shade;varying float mist;uniform float mode,haze,pixels;
 void main(){vec4 p=modelViewMatrix*vec4(position,1.);float d=length(p.xyz);gl_Position=projectionMatrix*p;
-if(d<360.)gl_Position.w=-1.;
-gl_PointSize=clamp(radius*1920./(-p.z),1.25,38.);shade=color*(mode==2.?vec3(.29,.28,.46):mode==1.?vec3(.94,.69,.61):vec3(.97));}`,
-fragmentShader:`varying vec3 shade;void main(){vec2 p=gl_PointCoord*2.-1.;if(dot(p,p)>.98||abs(p.x)+abs(p.y)>1.31)discard;gl_FragColor=vec4(shade*(.87-.17*floor(p.y*2.)*.5-.12*floor(p.x*2.)*.5),1.);}`}))
+mist=max(1.-exp(-p.z*p.z*haze*haze),smoothstep(2.,2.6,d*haze));
+if(d<360.||p.z>=0.||d*haze>=2.6){
+ gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=1.;shade=vec3(0.);return;
+}
+gl_PointSize=clamp(radius*pixels/(-p.z),1.25,38.);
+shade=color*(mode==2.?vec3(.29,.28,.46):mode==1.?vec3(.94,.69,.61):vec3(.97));}`,
+fragmentShader:`varying vec3 shade;varying float mist;uniform vec3 tint;void main(){
+vec2 p=gl_PointCoord*2.-1.;if(dot(p,p)>.98||abs(p.x)+abs(p.y)>1.31)discard;
+gl_FragColor=vec4(mix(shade*(.87-.17*floor(p.y*2.)*.5-.12*floor(p.x*2.)*.5),tint,mist),1.);}`}))
 scene.add(farTrees)
 let originals=[trunks,trees,crowns],closeTrees=originals.map(obj=>{
 obj.visible=false;let result=inst(obj.geometry,obj.instanceMatrix.count,obj.material);result.frustumCulled=false;return result})
