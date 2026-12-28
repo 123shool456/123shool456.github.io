@@ -438,6 +438,12 @@ body.handset>:is(header,aside,#trips,#dock,details,#dispatch),body.handset:not(.
 #jhDrive,#jhOpen{background:#116860!important;color:white!important}
 </style>
 <dialog id="jhHub"><div class="top">진해 여행 수첩<button id="jhClose">닫기</button></div><nav id="jhTabs"></nav><div id="jhMain"></div></dialog>
+<style>
+#jhWalk{position:fixed;top:max(76px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:33;background:#083e43f2;color:#baffef;max-width:min(80vw,380px);padding:10px 14px;font-weight:700;font-size:14px;border-radius:17px;box-shadow:0 4px 15px #00273336;overflow-wrap:anywhere}
+#jhWalk[hidden],.phoneTalking #jhWalk,.inside #jhWalk{display:none}
+@media(max-height:500px){#jhWalk{top:8px;max-width:45vw}}
+</style>
+<button id="jhWalk" title="도보 안내 종료" hidden></button>
 <button id="jhTip" hidden></button>
 
 <script>window.onerror=(m,u,l)=>{let el=document.querySelector('#load');el.hidden=false;el.innerText=m+' ('+l+')'}</script>
@@ -5091,6 +5097,7 @@ const guidance=(()=>{
   const gap=length(d,route.goal)
   hint.textContent=gap>12?'도로 도착 · 입구까지 직선 약 '+meters(gap):'도착 · 목적지 부근'
   if(d.auto){d.speed=0;setPilot(false)}
+  cityKit.arrived(destination,d)
   route=null
  }
  function update(d,c){
@@ -7453,8 +7460,8 @@ const cityKit=(()=>{
  }
  $('jhOpen').onclick=$('jhDrive').onclick=()=>open()
  window.addEventListener('keydown',e=>{if(hub.open){e.stopImmediatePropagation();if(e.key==='Escape'){e.preventDefault();close()}}},true)
- const lots=[['진해중앙시장 공영주차장',128.665631,35.150475,'벚꽃로60번길 12'],['청안동 공영주차장',128.80511541,35.107586525,'안청로 105']].map(([name,lon,lat,address])=>{
-  const [x,z]=xy(lon,lat),o={x,z,name,address,type:'공영주차장',roof:height(x,z)+9}
+ const lots=[['진해중앙시장 공영주차장',128.665631,35.150475,'벚꽃로60번길 12'],['청안동 공영주차장',128.80511541,35.107586525,'안청로 105'],['대발령제1쉼터 만남의 광장 주차장',128.71571,35.12022,'대발령 · OSM 1169761814']].map(([name,lon,lat,address])=>{
+  const [x,z]=xy(lon,lat),o={x,z,name,address,type:name.includes('공영')?'공영주차장':'쉼터 주차장',roof:height(x,z)+9}
   townItems.push(o);return o
  })
  const docks=[sites[0],sites[1],sites[2],...lots]
@@ -7521,16 +7528,33 @@ const cityKit=(()=>{
   say(types[k]+' · 여행 수첩에서 등화와 주차를 조작해요')
  }
  function park(o){
-  if(!driver||driver.upper||dist(o,driver)>55||Math.abs(driver.speed)>1)return say('주차 표지 55m 안의 지상 도로에 정차해 주세요')
+  if(!driver||driver.upper||dist(o,driver)>55||Math.abs(driver.speed)>1){
+   const msg='주차 표지 55m 안의 지상 도로에 정차해 주세요'
+   if(hub.open){open(0);note(msg);hub.scrollTop=hub.scrollHeight}else say(msg)
+   return
+  }
   parked={kind,paint,x:o.x,y:height(o.x,o.z)+.2,z:o.z,yaw:Math.PI/2}
   lights=share=false;signal=0;close();$('park').click();enterPlay(3,[o.x+3,o.z]);say(o.name+' · 주차 완료')
  }
  function mobility(){
-  const me=here(),line=row()
+  const me=here()
+  if(!driver){
+   const block=card('도보 길찾기')
+   const inp=picker(block,'목적지 검색 후 선택',walkPick,o=>walkPick=o)
+   btn(row(block),'여기서 걷기',()=>{
+    if(!walkPick||inp.value!==walkPick.name)return note('검색한 목록에서 목적지를 선택하세요.',block)
+    walkTo(walkPick)
+   },true)
+   note('하늘색 점을 따라가세요. 게임 속 건물과 수면을 피해 경로를 찾습니다.',block)
+  }
+  const line=row()
   select(line,types,kind,k=>{if(driver){open(0);return}kind=k;open(0)}).disabled=!!driver
   select(line,['노랑','민트','산호','흰색','남색'],paint,i=>paint=i)
   if(!driver){
-   if(parked)btn(main,'주차한 곳에서 출발',()=>start(parked,parked.kind),true)
+   if(parked){
+    btn(main,'주차한 곳에서 출발',()=>{paint=parked.paint;start(parked,parked.kind)},true)
+    btn(main,'내 차까지 걷기',()=>walkTo({...parked,name:'내 차'}))
+   }
    if(kind<2&&!parked)btn(main,'현재 위치에서 운전',()=>start(me,kind),true)
    else if(kind>=2){
     note('가상 대여소 · 선택한 장소 부근 도로에서 출발')
@@ -7550,8 +7574,8 @@ const cityKit=(()=>{
    if(net.info().live&&kind<2)btn(row(),share?'동승 허용 중 · 끄기':'친구 동승 허용',()=>{share=!share;open(0)},share)
    note('방향지시등은 Z / X, 전조등은 L 키로도 조작해요.')
   }
-  card('공영주차장 · '+lots.length+'곳')
-  note('충전소 등록 위치 기준 · 주차면은 체험용입니다. 표지 55m 안에서 정차 후 주차하세요.')
+  card('주차장 · '+lots.length+'곳')
+  note('공영주차장 2곳은 충전소 위치, 대발령은 OpenStreetMap 기준입니다. 주차면은 체험용입니다. 표지 55m 안에서 정차 후 주차하세요.')
   for(const o of [...lots].sort((a,b)=>dist(a,me)-dist(b,me))){
    let c=card(o.name+' · '+Math.round(dist(o,me))+'m');note(o.address,c)
    const r=row(c)
@@ -7564,6 +7588,120 @@ const cityKit=(()=>{
   if(e.code==='KeyL')lights=!lights
   if(['KeyZ','KeyX'].includes(e.code)){const s=e.code==='KeyZ'?-1:1;signal=signal===s?0:s}
  })
+ // A small, time-sliced pedestrian search uses the same ground and walls as playTick.
+ const trail=new T.InstancedMesh(new T.SphereGeometry(.21,6,5),new T.MeshBasicMaterial({color:0x00ffe0}),42)
+ trail.count=0;trail.frustumCulled=false;scene.add(trail)
+ const guide=$('jhWalk')
+ let hike=null,walkPick=null
+ function finishWalk(){
+  guide.hidden=true;trail.count=0;hike=null;waiting=false
+ }
+ guide.onclick=finishWalk
+ function aim(o){
+  const gate=o.school&&campuses.find(c=>c.name===o.name)?.gate
+  const [x,z]=o.store?.d.front||gate?.front||openGround((gate||o).x,(gate||o).z)
+  return {x,z,name:o.name}
+ }
+ function segment(a,b){
+  const n=Math.ceil(dist(a,b)/.46)
+  for(let i=1;i<=n;i++)if(!passable(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n))return false
+  return true
+ }
+ function* pathfinder(start,goal){
+  const size=2,heap=[],seen=new Map(),limit=18000
+  const moves=[[0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]]
+  function add(i,j,cost,prev){
+   const k=i+4096*j
+   if((seen.get(k)?.cost??Infinity)<=cost)return
+   const p={x:start.x+i*size,z:start.z+j*size,i,j,k,cost,prev}
+   if(prev&&!segment(prev,p))return
+   p.h=dist(p,goal);p.score=cost+p.h*1.17
+   seen.set(k,p)
+   let n=heap.length
+   while(n&&heap[(n-1)>>1].score>p.score){heap[n]=heap[(n-1)>>1];n=(n-1)>>1}
+   heap[n]=p
+  }
+  add(0,0,0,null)
+  for(let iter=0;iter<limit&&heap.length;iter++){
+   if(iter%12===0)yield
+   const p=heap[0],last=heap.pop()
+   if(heap.length){
+    let i=0
+    while(i*2+1<heap.length){
+     let j=i*2+1
+     if(j+1<heap.length&&heap[j+1].score<heap[j].score)j++
+     if(heap[j].score>=last.score)break
+     heap[i]=heap[j];i=j
+    }
+    heap[i]=last
+   }
+   if(seen.get(p.k)!==p)continue
+   if(p.h<4&&segment(p,goal)){
+    const points=[goal]
+    for(let q=p;q;q=q.prev)points.push(q)
+    return points.reverse()
+   }
+   for(const [i,j] of moves)add(p.i+i,p.j+j,p.cost+size*(i&&j?Math.SQRT2:1),p)
+  }
+  return null
+ }
+ function walkTo(o,origin=here(),bus=false){
+  const x=origin.x,z=origin.z
+  if(!Number.isFinite(x+z))return
+  if(hub.open)close()
+  resetTravel();enterPlay(3,[x,z])
+  waiting=bus
+  hike={goal:aim(o),next:0,at:0}
+  guide.hidden=false;guide.textContent='도보 경로 찾는 중…　×'
+ }
+ function walkTick(now){
+  if(!hike)return
+  if(game?.n!==3||stores.inside||driver||ride)return finishWalk()
+  const h=hike,p={x:game.x,z:game.z},gap=dist(p,h.goal)
+  if(gap<2.2){
+   const bus=waiting;finishWalk();waiting=bus
+   say(h.goal.name+(bus?' · 정류장에서 기다리는 중':' · 도착'));return
+  }
+  if(!h.work&&now>=h.next){
+   h.work=pathfinder(p,h.goal);h.next=Infinity
+  }
+  if(h.work){
+   const t=performance.now()
+   do{
+    const r=h.work.next()
+    if(r.done){
+     h.work=null;h.path=r.value;h.at=0;h.base=p;h.update=0
+     break
+    }
+   }while(performance.now()-t<1.8)
+  }
+  if(now<(h.update||0))return
+  h.update=now+125;trail.count=0
+  const a=h.path
+  let target=h.goal,remaining=gap
+  if(a){
+   while(h.at<a.length-1&&dist(p,a[h.at])<1.7)h.at++
+   target=a[h.at]
+   remaining=dist(p,target)
+   if((remaining>5||!segment(p,target))&&!h.work){
+    h.path=null;h.next=now+120;guide.textContent='다시 찾는 중…　×';return
+   }
+   for(let i=h.at;i<a.length;i++){
+    const q=a[i]
+    if(i>h.at)remaining+=dist(a[i-1],q)
+    if(trail.count<42)trail.setMatrixAt(trail.count++,new T.Matrix4().makeTranslation(q.x,walkHeight(q.x,q.z)+.32,q.z))
+   }
+   trail.instanceMatrix.needsUpdate=true
+  }else if(!h.work&&dist(p,h.base)>24)h.next=now
+  const angle=Math.atan2(target.x-p.x,p.z-target.z)
+  const arrow='↑↗→↘↓↙←↖'[(8+Math.round(angle*4/Math.PI))%8]
+  guide.textContent=arrow+' '+h.goal.name+' · '+(a?'도보 ':h.work?'탐색 중 · 직선 ':'경로 미확인 · 직선 ')+Math.ceil(remaining)+'m　×'
+ }
+ function arrived(o,d){
+  if(lots.includes(o)&&dist(d,o)<=55&&kind<2)say(o.name+' · 주차하기',()=>park(o))
+  else if(!d.upper)say(o.name+' · 내려서 걷기',()=>{if(driver===d)walkTo(o,d)})
+ }
+
  const served=stops.filter(o=>o.lines.length)
  const busId=b=>'J'+(traffic.indexOf(b)+1)
  let from=null,to=null,itinerary=[],leg=0,aboard=false
@@ -7621,7 +7759,11 @@ const cityKit=(()=>{
    if(dist(l.car,l.b)<24&&(l.car.jhStop===l.b||l.car.station===l.b&&l.car.dwell>0)){
     aboard=false;leg++
     const next=itinerary.slice(leg).find(o=>o.car)
-    say(l.b.name+' 하차 · '+(next?'환승 '+next.a.name:'목적지까지 도보')+'  ›',()=>{if(ride?.obj===l.car){endRide();enterPlay(3,[l.b.x,l.b.z])}open(1)})
+    const goal=next?.a||itinerary.at(-1).b
+    say(l.b.name+' 하차 · '+(next?'환승 '+next.a.name:'목적지까지 도보')+'  ›',()=>{
+     if(ride?.obj===l.car)walkTo(goal,l.b,!!next)
+     else open(1)
+    })
    }
   }else if(aboard)aboard=false
  }
@@ -7647,6 +7789,7 @@ const cityKit=(()=>{
    const c=card((i<leg?'✓ ':'')+busId(l.car)+'　'+l.a.name+' → '+l.b.name)
    note('주행·대기 약 '+Math.ceil(l.time/60)+'분',c)
    const actions=row(c)
+   btn(actions,'정류장까지 걷기',()=>{leg=i;walkTo(l.a,here(),true)})
    btn(actions,'정류장에서 기다리기',()=>{
     close();resetTravel();leg=i;waiting=true;enterPlay(3,[l.a.x,l.a.z])
     say(l.a.name+' · 버스 도착 시 근처에 있으면 자동 탑승')
@@ -7777,6 +7920,7 @@ const cityKit=(()=>{
     if(i!==own.index||stage!=='active')return
     if(!own.arrived){
      note('걷거나 탑승한 상태로 60m 이내에 도착하세요.',c)
+     btn(row(c),'도보 안내',()=>walkTo(o))
      btn(row(c),'위치 확인',()=>{close();resetTravel();locate({...o,type:'탐방',roof:height(o.x,o.z)+4})})
     }else{
      note(o.q,c);const answer=field(c,'정답')
@@ -7832,7 +7976,7 @@ const cityKit=(()=>{
   }
  }
  function reset(){
-  waiting=false;course=[];reports.clear();own=null;stage='ready';itinerary=[];fleetInfo.clear();sentStyle='';share=false;parked=null
+  finishWalk();waiting=false;course=[];reports.clear();own=null;stage='ready';itinerary=[];fleetInfo.clear();sentStyle='';share=false;parked=null
   tip.hidden=true;if(hub.open)close()
  }
  function remote(g,id,t){
@@ -7841,7 +7985,7 @@ const cityKit=(()=>{
   blink(g,v.signal,v.lights,t)
  }
  function tick(t){
-  const now=t*1000;measure(now)
+  const now=t*1000;measure(now);walkTick(now)
   if(now>until)tip.hidden=true
   if(prevDriver!==driver){prevDriver=driver;share=false;signal=0}
   if(now-lastCheck>200){
@@ -7868,7 +8012,7 @@ const cityKit=(()=>{
   shadow.position.set(d.x,d.y+.09,d.z);shadow.scale.set(k<2?2:1,k<2?3.6:1.8,1);shadow.rotation.z=vehicle.rotation.y
   if(beam.visible){beam.position.set(d.x,d.y+1.7,d.z);beam.target.position.set(d.x+20*Math.cos(d.yaw),d.y,d.z+20*Math.sin(d.yaw))}
  }
- const api={get firstPerson(){return firstPerson},get fog(){return [0,.00012,.00058,.00068,.0024][weather]},tick,reset,open,plan,remote,message,umbrella,umbrellas,lots,ratio,join(id){
+ const api={arrived,get firstPerson(){return firstPerson},get fog(){return [0,.00012,.00058,.00068,.0024][weather]},tick,reset,open,plan,remote,message,umbrella,umbrellas,lots,ratio,join(id){
   push(id);for(const [key,v] of fleetInfo)net.tell(id,{...v,id:key})
  },drop:id=>fleetInfo.delete(id),get scale(){return [.48,.7,1,1.2,1.6][level]},get maxSpeed(){return [34,30,7,5][kind]},get quiet(){return !commute},
  get indicator(){return types[kind]+(lights?' ☀':'')+(signal===1?' ▶':signal===-1?' ◀':'')}}
